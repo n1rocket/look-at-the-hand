@@ -15,9 +15,9 @@ pub struct Overlay {
 }
 
 impl Overlay {
-    pub fn new() -> Result<Self> {
+    pub fn new(bindings: [crate::model::Binding; 3]) -> Result<Self> {
         let marker = MainThreadMarker::new().context("AppKit necesita el hilo principal")?;
-        let keys = Shortcuts::new()?;
+        let keys = Shortcuts::new(bindings)?;
         let rect = NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(1.0, 1.0));
         let panel = NSPanel::initWithContentRect_styleMask_backing_defer(
             NSPanel::alloc(marker),

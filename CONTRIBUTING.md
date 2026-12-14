@@ -1,6 +1,6 @@
 # Contributing to Look the Hand
 
-Bug reports, platform testing, translations and code changes are welcome. While this repository is private, contributors need access from the owner. Please keep private builds and screenshots within the project.
+Bug reports, platform testing, translations and code changes are welcome.
 
 ## Report a problem
 
@@ -8,7 +8,7 @@ Bug reports, platform testing, translations and code changes are welcome. While 
 
 ## Make a change
 
-1. Read the [build requirements](docs/install.md#build-prerequisites). Clone your fork or your authorized checkout. Create a short-lived branch from `master`.
+1. Read the [build requirements](docs/install.md#build-prerequisites). Clone your fork or your checkout. Create a short-lived branch from `master`.
 2. Keep the patch focused. Preserve click-through behavior and the immediate hide shortcut. Add a regression test when changing interaction or animation behavior.
 3. Run the checks below. Update the guide and screenshots for visible changes.
 4. Open a pull request against `master`. Describe the user-visible result, the platforms you exercised and any remaining gaps. Contributions are licensed under the [MIT License](LICENSE).
@@ -35,13 +35,19 @@ For manual testing, try all four screen corners, a second monitor, dragging, a c
 | [src/platform](src/platform) | X11, KWin, Wayland layer-shell, Win32 and AppKit backends |
 | [assets](assets) | SVG artwork, platform icons, typeface and notices |
 
+## Translations
+
+English messages live in `ui/panel.slint` and use Slint’s `@tr` bindings. Update the UTF-8 PO catalogs under `translations/<language>/LC_MESSAGES/look-the-hand.po` and run `python3 tests/translations.py`. Keep each message on one line. The build embeds all catalogs. For a new locale, append its code to `LANGUAGES` in `src/model.rs` and its native name to the selector in the same order. Extend CLI help, the translation test, the desktop entry and Mac localizations. Existing settings store the language index.
+
 ## Icon artwork
 
 The pointer and app icon share the glove in [hand.svg](assets/hand.svg). Edit the icon background, tilt and shorter stick in [icon.svg.in](assets/icon.svg.in). Run `cargo run --locked --release --example icons` from the repository root and commit the regenerated SVG, macOS PNG and Windows ICO together. Check the result at 16, 24 and 32 pixels on both light and dark backgrounds.
 
+The [social preview](docs/social-preview.png) uses the same glove. Use it under Settings → General → Social preview.
+
 ## Releases for maintainers
 
 1. Update the version in `Cargo.toml`, refresh `Cargo.lock`, update the release links, badge and [changelog](CHANGELOG.md). Check third-party notices when dependencies change.
-2. Review the [Desktop workflow](.github/workflows/desktop.yml) for the exact commit. All three native jobs must pass. Linux runs the isolated smoke test. macOS validates both architectures and the ad hoc signature.
+2. Review the [Desktop workflow](.github/workflows/desktop.yml) for the exact commit. All three native jobs must pass. Linux validates catalogs, runs the isolated smoke test and compares all three native package payloads. Windows exercises the NSIS installer and uninstaller on the CI runner. macOS verifies both architectures, the ad hoc signature, disk image and expanded installer payload. See [packaging prerequisites](docs/install.md#build-prerequisites).
 3. Download all three artifacts into an empty directory with `gh run download RUN_ID --dir packages`. Inspect the archives, run available target builds and generate `SHA256SUMS` from the archive basenames.
-4. Create an annotated tag such as `v0.1.1` on the tested commit. Publish the release from that tag with the three archives, checksum file, installation notes and signing status. Verify the downloads. The workflow itself only builds artifacts and has read-only repository access.
+4. Create an annotated tag such as `v0.2.0` on the tested commit. Publish the release from that tag with the nine packages and archives, checksum file, installation notes and signing status. Verify the downloads. The workflow itself only builds artifacts and has read-only repository access.

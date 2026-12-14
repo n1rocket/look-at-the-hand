@@ -1,12 +1,28 @@
 # Installation and removal
 
-Choose the archive for your platform in [Releases](https://github.com/n1rocket/look-the-hand/releases). Download `SHA256SUMS` from the same release. Compare the digest for your archive before extracting it. Stop if it differs. A checksum detects damaged or mismatched downloads. It does not verify the publisher.
+Choose the installer or archive for your platform in [Releases](https://github.com/n1rocket/look-the-hand/releases). Download `SHA256SUMS` from the same release. Compare the digest for your file before opening it. Stop if it differs. A checksum detects damaged or mismatched downloads. It does not verify the publisher.
 
-Quit an older copy from the tray with **Salir** before updating. These packages install for a single user and leave login settings unchanged.
+Quit older copies from the tray with **Quit** (**Salir** in Spanish). Disable **Launch at login** before moving or uninstalling an existing copy. The app keeps your preferences when updating from 0.1.x. After changing installation locations, re-enable login launch from the new copy.
 
 ## Linux
 
-The Linux x86-64 archive is built on Ubuntu 24.04. Use a graphical session with Fontconfig, D-Bus and the usual X11 or Wayland client libraries. Older distributions may need a local build.
+Use the DEB on Ubuntu or Debian, RPM on Fedora or the pacman package on Arch and CachyOS. Open the downloaded file with your desktop’s software installer, or run the matching command from the download directory.
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+# Ubuntu / Debian
+sudo apt install ./look-the-hand-linux-amd64.deb
+# Fedora
+sudo dnf install ./look-the-hand-linux-x86_64.rpm
+# Arch / CachyOS
+sudo pacman -U ./look-the-hand-0.2.0-1-x86_64.pkg.tar.zst
+```
+
+Open **Look the Hand** from the launcher. Uninstall with the same package manager using `sudo apt remove look-the-hand`, `sudo dnf remove look-the-hand` or `sudo pacman -R look-the-hand`. When switching from the older per-user installer, remove its files first using the commands below so that the old launcher cannot shadow the new version.
+
+### Portable or per-user installation
+
+The Linux x86-64 packages are built on Ubuntu 24.04 and require glibc 2.39 or later. Use a graphical session with Fontconfig, D-Bus and the usual X11 or Wayland client libraries. Older distributions may need a local build.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -36,21 +52,29 @@ Get-FileHash .\look-the-hand-windows-x86_64.zip -Algorithm SHA256
 Get-Content .\SHA256SUMS
 ```
 
-Select **Extract All** and open `look-the-hand.exe` for portable use. To install for your account, open PowerShell in the extracted folder, review the script and run `.\scripts\install-windows.ps1`. This copies the program to `%LOCALAPPDATA%\Programs\Look the Hand` and creates a Start menu shortcut.
+Open **look-the-hand-windows-setup-x86_64.exe** and follow the wizard. It installs for your account, adds a Start menu entry and registers **Look the Hand** in **Settings → Apps → Installed apps**. Use that entry to uninstall. The installer does not require administrator rights.
+
+For the portable ZIP, verify its own hash instead. Select **Extract All** and open `look-the-hand.exe` for portable use. To install for your account, open PowerShell in the extracted folder, review the script and run `.\scripts\install-windows.ps1`. This copies the program to `%LOCALAPPDATA%\Programs\Look the Hand` and creates a Start menu shortcut.
 
 If Windows reports a missing `VCRUNTIME140.dll`, install the [Microsoft Visual C++ v14 Redistributable for x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
 
-The program is unsigned. If local policy blocks the script, use the portable executable when permitted or build from source. To uninstall, delete the installed folder and the **Look the Hand** shortcut under `shell:Programs`. For the portable version, remove the extracted folder.
+The program is unsigned. If local policy blocks the script, use the portable executable when permitted or build from source. To uninstall the PowerShell copy, delete the installed folder and the **Look the Hand** shortcut under `shell:Programs`. For the portable version, remove the extracted folder.
 
 ## macOS
 
-Compare the following output with the macOS line in `SHA256SUMS`.
+Compare the following output with the corresponding line in `SHA256SUMS`. Substitute the DMG or ZIP filename if needed.
 
 ```sh
-shasum -a 256 look-the-hand-macos-universal.zip
+shasum -a 256 look-the-hand-macos-universal.pkg
 ```
 
-Unzip the archive in Finder and drag **Look the Hand.app** into **Applications** or **~/Applications**. The universal app includes both arm64 and x86_64. Its ad hoc signature carries no Developer ID and Apple has not notarized it. If macOS blocks launch, you can build it locally. To uninstall, quit from the menu bar and move the app to the Trash.
+Choose one of these options.
+
+- Open the PKG and follow Installer to install in **Applications**.
+- Open the DMG, drag **Look the Hand.app** onto **Applications**, then eject the disk image.
+- Unzip the portable archive in Finder and drag **Look the Hand.app** into **Applications** or **~/Applications**.
+
+The installer and disk image are unsigned. The universal app includes both arm64 and x86_64. Its ad hoc signature carries no Developer ID and Apple has not notarized it. If macOS blocks launch, you can build it locally. To uninstall, quit from the menu bar and move the app to the Trash.
 
 ## Build prerequisites
 
@@ -66,3 +90,9 @@ cargo run --locked --release -- --active
 ```
 
 The compiled program lives under `target/release/`. Packaging also needs Python 3 for the dependency notices.
+
+- On Ubuntu, install `rpm libarchive-tools zstd` and run `bash scripts/package-linux.sh`. Pass `--portable-only` for just the tarball.
+- On Windows, install NSIS 3 and run `.\\scripts\\package-windows.ps1` from PowerShell 7.
+- On macOS, `bash scripts/package-macos.sh` creates the ZIP, DMG and PKG using Apple’s command-line utilities.
+
+Pass `--show` to force the panel open or `--tray` to start hidden for one launch. The panel always opens if the app cannot reach the tray or desktop.

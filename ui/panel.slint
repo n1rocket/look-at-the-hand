@@ -1,28 +1,47 @@
 import "../assets/InterVariable.ttf";
-import { AboutSlint } from "std-widgets.slint";
+import { AboutSlint, ComboBox, Palette } from "std-widgets.slint";
+
+export enum Notice { clear, desktop, wayland, clicks, conflict, storage }
+export enum Check { idle, checking, current, new, unknown, browser }
+
+global Theme {
+    in-out property <int> mode;
+    out property <bool> dark: mode == 2 || (mode == 0 && Palette.color-scheme == ColorScheme.dark);
+    out property <color> canvas: dark ? #171b2b : #fffdf8;
+    out property <color> ink: dark ? #fffdf8 : #1b2037;
+    out property <color> muted: dark ? #b7bfd8 : #53586a;
+    out property <color> soft: dark ? #282f45 : #f0efe9;
+    out property <color> line: dark ? #3e4660 : #deddd9;
+    out property <color> selected: dark ? #46506b : white;
+    out property <color> hover: dark ? #37415c : #fff0ba;
+    out property <color> active: dark ? #ffda59 : #1b2037;
+    out property <color> error: dark ? #ffaa98 : #a23028;
+}
 
 export component HandTray inherits SystemTrayIcon {
     icon: @image-url("../assets/icon.svg");
-    tooltip: root.following ? "Look the Hand · Activa" : "Look the Hand · En pausa";
+    tooltip: "Look the Hand · " + (root.following ? @tr("Active") : @tr("Paused"));
     in property <bool> following;
     in property <bool> available;
-    callback open-panel(bool);
+    in property <bool> attention-on;
+    callback open-panel(int);
     callback action(int);
     callback exit-app();
-    clicked => { root.open-panel(false); }
+    clicked => { root.open-panel(0); }
     Menu {
-        MenuItem { title: "Mostrar panel"; activated => { root.open-panel(false); } }
+        MenuItem { title: @tr("Show panel"); activated => { root.open-panel(0); } }
         MenuSeparator {}
         MenuItem {
-            title: root.following ? "Desactivar mano" : "Activar mano";
+            title: root.following ? @tr("Disable hand") : @tr("Enable hand");
             enabled: root.available;
             activated => { root.action(0); }
         }
-        MenuItem { title: "Llamar la atención"; enabled: root.available; activated => { root.action(1); } }
-        MenuItem { title: "Ocultar"; enabled: root.available; activated => { root.action(2); } }
+        MenuItem { title: @tr("Draw attention"); enabled: root.available && root.attention-on; activated => { root.action(1); } }
+        MenuItem { title: @tr("Hide"); enabled: root.available; activated => { root.action(2); } }
         MenuSeparator {}
-        MenuItem { title: "Acerca de Look the Hand"; activated => { root.open-panel(true); } }
-        MenuItem { title: "Salir"; activated => { root.exit-app(); } }
+        MenuItem { title: @tr("Settings"); activated => { root.open-panel(1); } }
+        MenuItem { title: @tr("About"); activated => { root.open-panel(3); } }
+        MenuItem { title: @tr("Quit"); activated => { root.exit-app(); } }
     }
 }
 
@@ -54,7 +73,7 @@ component Hit inherits FocusScope {
 }
 
 component Label inherits Text {
-    color: #1b2037;
+    color: Theme.ink;
     font-size: 15px;
     font-weight: 600;
     vertical-alignment: center;
@@ -67,16 +86,16 @@ component ActionButton inherits Rectangle {
     callback clicked();
     border-radius: 12px;
     border-width: 1.6px;
-    border-color: #1b2037;
-    background: primary ? (tap.down ? #121428 : tap.hovered ? #313857 : #1b2037) :
-        (tap.down ? #ffda59 : tap.hovered ? #fff0ba : #fffdf8);
+    border-color: Theme.dark ? Theme.line : Theme.ink;
+    background: primary ? (Theme.dark ? (tap.hovered ? #ffe897 : #ffda59) : tap.down ? #121428 : tap.hovered ? #313857 : #1b2037) :
+        (tap.down ? Theme.soft : tap.hovered ? Theme.hover : Theme.canvas);
     Label {
         x: 16px;
         text: root.legend;
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 700;
         height: parent.height;
-        color: root.primary ? white : #1b2037;
+        color: root.primary ? Theme.canvas : Theme.ink;
     }
     Rectangle {
         width: key-text.preferred-width + 15px;
@@ -84,15 +103,15 @@ component ActionButton inherits Rectangle {
         x: parent.width - self.width - 13px;
         y: (parent.height - self.height) / 2;
         border-radius: 6px;
-        background: root.primary ? #3b4158 : #eceae5;
+        background: root.primary ? #3b4158 : Theme.soft;
         key-text := Text {
             width: parent.width; height: parent.height;
             text: root.shortcut;
             horizontal-alignment: center;
             vertical-alignment: center;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
-            color: root.primary ? #fffdf8 : #3f4558;
+            color: root.primary ? #fffdf8 : Theme.ink;
         }
     }
     tap := Hit {
@@ -105,7 +124,7 @@ component Segments inherits Rectangle {
     in property <[string]> labels;
     in property <int> value;
     callback select(int);
-    background: #ecebe6;
+    background: Theme.soft;
     border-radius: 11px;
     for name[i] in labels: Rectangle {
         width: (root.width - 6px) / root.labels.length;
@@ -113,22 +132,70 @@ component Segments inherits Rectangle {
         y: 3px;
         height: root.height - 6px;
         border-radius: 8px;
-        background: i == root.value ? #fff : hit.hovered ? #f8f6f1 : transparent;
+        background: i == root.value ? Theme.selected : hit.hovered ? Theme.hover : transparent;
         border-width: 1px;
-        border-color: i == root.value ? #d6d5d3 : transparent;
+        border-color: i == root.value ? Theme.line : transparent;
         Label {
             width: parent.width; height: parent.height;
             text: name;
             horizontal-alignment: center;
             font-size: 13px;
             font-weight: i == root.value ? 700 : 500;
-            color: i == root.value ? #1b2037 : #585e6e;
+            color: i == root.value ? Theme.ink : Theme.muted;
         }
         hit := Hit {
-            label: name + (root.value == i ? ", seleccionado" : "");
+            label: name + (root.value == i ? " · " + @tr("Selected") : "");
             activate => { root.select(i); }
         }
     }
+}
+
+component Link inherits Rectangle {
+    in property <string> label;
+    in property <bool> filled;
+    callback clicked();
+    border-radius: 9px;
+    background: hit.hovered ? Theme.hover : filled ? Theme.soft : transparent;
+    Label {
+        width: parent.width; height: parent.height;
+        horizontal-alignment: center;
+        font-size: 13px; font-weight: 650;
+        color: root.filled ? Theme.ink : Theme.muted;
+        text: root.label;
+    }
+    hit := Hit { label: root.label; activate => { root.clicked(); } }
+}
+
+component SwitchRow inherits Rectangle {
+    in property <string> label;
+    in property <bool> checked;
+    callback flip();
+    background: hit.hovered ? Theme.soft : transparent;
+    border-radius: 9px;
+    Label { x: 8px; height: parent.height; font-size: 14px; text: root.label; }
+    Rectangle {
+        width: 40px; height: 24px;
+        x: parent.width - 47px; y: (parent.height - 24px)/2;
+        border-radius: 12px;
+        background: root.checked ? Theme.active : Theme.line;
+        Rectangle {
+            x: root.checked ? 19px : 3px; y: 3px;
+            width: 18px; height: 18px; border-radius: 9px;
+            background: root.checked && Theme.dark ? #1b2037 : white;
+        }
+    }
+    hit := Hit {
+        label: root.label + " · " + (root.checked ? @tr("On") : @tr("Off"));
+        activate => { root.flip(); }
+    }
+}
+
+component Section inherits Label {
+    font-size: 13px; color: Theme.muted; font-weight: 700;
+}
+
+component Divider inherits Rectangle {
+    width: 500px; height: 1px; background: Theme.line;
 }
 
 export component Panel inherits Window {
@@ -137,216 +204,348 @@ export component Panel inherits Window {
     icon: @image-url("../assets/icon.svg");
     width: 548px;
     height: 646px;
-    background: #fffdf8;
+    background: Theme.canvas;
     in property <image> preview;
     in property <bool> following;
     in property <bool> available;
     in property <bool> pointing;
-    in property <string> notice;
-    in property <string> modifier: "Ctrl + Alt + ";
+    in property <Notice> notice;
+    in property <string> conflicts;
+    in-out property <int> page;
     in-out property <int> tone;
     in-out property <int> hand-size;
     in-out property <bool> wide;
+    in-out property <int> theme <=> Theme.mode;
+    in-out property <int> language;
+    in-out property <bool> hidden;
+    in-out property <bool> reduced;
+    in-out property <bool> left-on;
+    in-out property <bool> right-on;
+    in-out property <bool> attention-on;
+    in property <bool> login;
+    in property <bool> login-error;
+    in property <bool> mac;
+    in property <string> toggle-key;
+    in property <string> point-key;
+    in property <string> hide-key;
+    out property <string> toggle-label: @tr("Toggle hand");
+    out property <string> point-label: @tr("Draw attention");
+    out property <string> hide-label: @tr("Hide");
+    in-out property <int> editing: -1;
+    in-out property <string> letter;
+    in-out property <int> modifiers;
+    in property <bool> key-error;
+    in property <Check> update;
+    in property <string> latest;
     callback action(int);
     callback reconnect();
     callback try-it(int);
     callback exit-app();
+    callback check-updates();
+    callback open-releases();
+    callback edit(int);
+    callback bind(int, int, string);
+    callback set-login-enabled(bool);
     in property <string> version;
     in property <bool> tray;
-    in-out property <bool> about;
     in property <int> playing: -1;
     callback customize();
-
-    Label {
-        x: 24px; y: 17px; height: 38px;
-        text: "Look the Hand";
-        font-size: 28px;
-        font-weight: 800;
-        letter-spacing: -1px;
+    property <[string]> effects: [@tr("Left click"),@tr("Right click"),@tr("Attention")];
+    property <[string]> actions: [root.toggle-label, root.point-label, root.hide-label];
+    property <[string]> colors: [@tr("Red"), @tr("Green"), @tr("Blue")];
+    property <[string]> chords: root.mac ? ["Ctrl+Opt", "Ctrl+Shift", "Opt+Shift"] : ["Ctrl+Alt", "Ctrl+Shift", "Alt+Shift"];
+    property <string> warning: root.notice == Notice.wayland ? @tr("Use Plasma 6 on Wayland or an X11 session for the desktop overlay.")
+        : root.notice == Notice.desktop ? @tr("Cannot connect to the desktop. Check your session and try again.")
+        : root.notice == Notice.clicks ? @tr("Click effects are unavailable in this KWin session.")
+        : root.notice == Notice.conflict ? @tr("Shortcut unavailable") + " · " + root.conflicts
+        : root.notice == Notice.storage ? @tr("Check the permissions for your settings file.") : "";
+    function back() {
+        if root.editing >= 0 { root.editing = -1; }
+        else if root.page == 2 { root.page = 1; }
+        else { root.page = 0; }
     }
-    Rectangle {
-        x: 524px - self.width; y: 23px;
-        width: mode.preferred-width + 19px; height: 28px;
+
+    if root.page == 0: Rectangle {
+        Label {
+            x: 24px; y: 17px; height: 38px;
+            text: "Look the Hand";
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
         Rectangle {
-            x: 0px; y: 9px; width: 10px; height: 10px;
-            border-radius: 5px;
-            background: root.pointing ? #ff553b : root.following ? #00986c : #9497a4;
+            x: 524px - self.width; y: 23px;
+            width: mode.preferred-width + 19px; height: 28px;
+            Rectangle {
+                x: 0px; y: 9px; width: 10px; height: 10px;
+                border-radius: 5px;
+                background: root.pointing ? #ff553b : root.following ? #00986c : #9497a4;
+            }
+            mode := Label {
+                x: 18px; height: parent.height;
+                font-size: 14px;
+                color: Theme.muted;
+                text: !root.available ? @tr("Preview") : root.pointing ? @tr("Pointing") : root.following ? @tr("Active") : @tr("Paused");
+            }
         }
-        mode := Label {
-            x: 18px; height: parent.height;
-            font-size: 14px;
-            color: #53586a;
-            text: !root.available ? "Vista previa" : root.pointing ? "Señalando" : root.following ? "Activa" : "En pausa";
-        }
-    }
 
-    Rectangle {
-        x: 24px; y: 72px; width: 500px; height: 192px;
-        border-radius: 18px;
-        clip: true;
-        background: #ffdf73;
-        Image { source: @image-url("../assets/paper.svg"); }
-        Image { source: root.preview; }
-        TouchArea {
-            mouse-cursor: pointer;
-            pointer-event(event) => {
-                if event.kind == PointerEventKind.down {
-                    root.try-it(event.button == PointerEventButton.right ? 1 : 0);
+        Rectangle {
+            x: 24px; y: 72px; width: 500px; height: 192px;
+            border-radius: 18px;
+            clip: true;
+            background: #ffdf73;
+            Image { source: @image-url("../assets/paper.svg"); }
+            Image { source: root.preview; }
+            TouchArea {
+                mouse-cursor: pointer;
+                pointer-event(event) => {
+                    if event.kind == PointerEventKind.down {
+                        root.try-it(event.button == PointerEventButton.right ? 1 : 0);
+                    }
                 }
             }
         }
-    }
 
-    for name[i] in ["Clic izquierdo", "Clic derecho", "Atención"]: Rectangle {
-        width: 160px; height: 34px;
-        x: 24px + i * 170px; y: 274px;
-        border-radius: 10px;
-        background: root.playing == i ? #ffda59 : demo.hovered ? #fff0ba : #f0efe9;
-        Rectangle {
-            width: title.preferred-width + 20px; height: parent.height;
-            x: (parent.width - self.width)/2;
-            Image { x: 0px; y: 11px; width: 12px; height: 13px; source: @image-url("../assets/play.svg"); }
-            title := Label { x: 20px; height: parent.height; font-size: 13px; text: name; }
-        }
-        demo := Hit {
-            label: "Probar " + name;
-            activate => { root.try-it(i); }
-        }
-    }
-    if root.available: ActionButton {
-        x: 24px; y: 332px; width: 253px; height: 52px;
-        primary: true;
-        legend: root.following ? "Desactivar" : "Activar mano";
-        shortcut: root.modifier + "H";
-        clicked => { root.action(0); }
-    }
-    if root.available: ActionButton {
-        x: 289px; y: 332px; width: 235px; height: 52px;
-        legend: "Atención";
-        shortcut: root.modifier + "J";
-        clicked => { root.action(1); }
-    }
-
-    if !root.available: ActionButton {
-        x: 24px; y: 332px; width: 500px; height: 52px;
-        primary: true;
-        legend: "Volver a conectar con el escritorio";
-        shortcut: "Reintentar";
-        clicked => { root.reconnect(); }
-    }
-    Label { x: 25px; y: 403px; height: 40px; text: "Color de la varita"; }
-    Text {
-        x: 310px; y: 403px; width: 73px; height: 40px;
-        vertical-alignment: center;
-        horizontal-alignment: right;
-        text: ["Rojo","Verde","Azul"][root.tone];
-        font-size: 14px; color: #585e6e;
-    }
-    for tone-color[i] in [#ff553b, #0bb981, #377dff]: Rectangle {
-        x: 397px + i * 45px; y: 405px;
-        width: 36px; height: 36px;
-        border-radius: 18px;
-        border-width: 2px;
-        border-color: root.tone == i ? #1b2037 : swatch.hovered ? #a0a4af : transparent;
-        Rectangle {
-            x: 5px; y: 5px; width: 26px; height: 26px;
-            border-radius: 13px;
-            background: tone-color;
-            if root.tone == i: Image {
-                x: 5px; y: 5px; width: 16px; height: 16px;
-                source: @image-url("../assets/check.svg");
+        for name[i] in root.effects: Rectangle {
+            width: 160px; height: 34px;
+            x: 24px + i * 170px; y: 274px;
+            border-radius: 10px;
+            background: root.playing == i ? #ffda59 : demo.hovered ? Theme.hover : Theme.soft;
+            Rectangle {
+                width: title.preferred-width + 20px; height: parent.height;
+                x: (parent.width - self.width)/2;
+                Image { x: 0px; y: 11px; width: 12px; height: 13px; source: @image-url("../assets/play.svg"); colorize: root.playing == i ? #1b2037 : Theme.ink; }
+                title := Label { x: 20px; height: parent.height; font-size: 13px; text: name; color: root.playing == i ? #1b2037 : Theme.ink; }
+            }
+            demo := Hit {
+                label: @tr("Preview") + " · " + name;
+                activate => { root.try-it(i); }
             }
         }
-        swatch := Hit {
-            label: ["Rojo","Verde","Azul"][i];
-            activate => { root.tone = i; root.customize(); }
+        if root.available: ActionButton {
+            x: 24px; y: 332px; width: 253px; height: 52px;
+            primary: true;
+            legend: root.following ? @tr("Disable") : @tr("Enable hand");
+            shortcut: root.toggle-key;
+            clicked => { root.action(0); }
         }
-    }
-    Label { x: 25px; y: 458px; height: 40px; text: "Tamaño"; }
-    Segments {
-        x: 251px; y: 458px; width: 273px; height: 40px;
-        labels: ["Normal","Grande","XL"];
-        value: root.hand-size;
-        select(i) => { root.hand-size = i; root.customize(); }
-    }
-    Label { x: 25px; y: 513px; height: 40px; text: "Área del efecto"; }
-    Segments {
-        x: 251px; y: 513px; width: 273px; height: 40px;
-        labels: ["Punto","Zona amplia"];
-        value: root.wide ? 1 : 0;
-        select(i) => { root.wide = i == 1; root.customize(); }
-    }
+        if root.available: ActionButton {
+            x: 289px; y: 332px; width: 235px; height: 52px;
+            legend: root.attention-on ? @tr("Attention") : @tr("Effects");
+            shortcut: root.attention-on ? root.point-key : @tr("Off");
+            clicked => { if root.attention-on {root.action(1);} else {root.page = 1;} }
+        }
 
-    Rectangle { x: 24px; y: 574px; width: 500px; height: 1px; background: #deddd9; }
-    Rectangle {
-        x: 24px; y: 591px; width: 500px; height: 38px;
-        for item[i] in ["Acerca de", "Salir"]: Rectangle {
-            width: i == 0 ? 93px : 63px; height: parent.height;
-            x: i == 0 ? 0px : 97px;
-            border-radius: 8px;
-            background: tap.hovered ? #ecebe6 : transparent;
-            Label {
-                width: parent.width; height: parent.height;
-                text: item; horizontal-alignment: center;
-                font-size: 13px; color: #585e6e;
-            }
-            tap := Hit {
-                label: item;
-                activate => {
-                    if i == 0 { root.about = true; } else { root.exit-app(); }
+        if !root.available: ActionButton {
+            x: 24px; y: 332px; width: 500px; height: 52px;
+            primary: true;
+            legend: @tr("Reconnect to desktop");
+            shortcut: @tr("Retry");
+            clicked => { root.reconnect(); }
+        }
+        Label { x: 25px; y: 403px; height: 40px; text: @tr("Stick color"); }
+        Text {
+            x: 310px; y: 403px; width: 73px; height: 40px;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            text: root.colors[root.tone];
+            font-size: 14px; color: Theme.muted;
+        }
+        for tone-color[i] in [#ff553b, #0bb981, #377dff]: Rectangle {
+            x: 397px + i * 45px; y: 405px;
+            width: 36px; height: 36px;
+            border-radius: 18px;
+            border-width: 2px;
+            border-color: root.tone == i ? Theme.ink : swatch.hovered ? #a0a4af : transparent;
+            Rectangle {
+                x: 5px; y: 5px; width: 26px; height: 26px;
+                border-radius: 13px;
+                background: tone-color;
+                if root.tone == i: Image {
+                    x: 5px; y: 5px; width: 16px; height: 16px;
+                    source: @image-url("../assets/check.svg");
                 }
             }
-        }
-        if root.available: Rectangle {
-            width: 171px; height: parent.height; x: 329px;
-            border-radius: 8px;
-            background: stop.hovered ? #ecebe6 : transparent;
-            Label {
-                width: parent.width; height: parent.height;
-                text: "Ocultar   " + root.modifier + "K";
-                horizontal-alignment: center;
-                font-size: 13px;
+            swatch := Hit {
+                label: root.colors[i];
+                activate => { root.tone = i; root.customize(); }
             }
-            stop := Hit { label: "Ocultar de inmediato"; activate => { root.action(2); } }
         }
+        Label { x: 25px; y: 458px; height: 40px; text: @tr("Size"); }
+        Segments {
+            x: 251px; y: 458px; width: 273px; height: 40px;
+            labels: [@tr("Normal"),@tr("Large"),"XL"];
+            value: root.hand-size;
+            select(i) => { root.hand-size = i; root.customize(); }
+        }
+        Label { x: 25px; y: 513px; height: 40px; text: @tr("Effect area"); }
+        Segments {
+            x: 251px; y: 513px; width: 273px; height: 40px;
+            labels: [@tr("Point"),@tr("Wide area")];
+            value: root.wide ? 1 : 0;
+            select(i) => { root.wide = i == 1; root.customize(); }
+        }
+    Divider { x: 24px; y: 574px; }
+    Link { x: 16px; y: 591px; width: 122px; height: 38px; label: @tr("Settings"); filled: true; clicked => { root.page = 1; } }
+    Link { x: 140px; y: 591px; width: 84px; height: 38px; label: @tr("About"); clicked => { root.page = 3; } }
+    Link { x: 224px; y: 591px; width: 84px; height: 38px; label: @tr("Quit"); clicked => { root.exit-app(); } }
+    if root.available: Link {
+        x: 314px; y: 591px; width: 218px; height: 38px;
+        label: root.hide-label + "    " + root.hide-key;
+        clicked => { root.action(2); }
     }
-    if root.notice != "": Rectangle {
-        x: 24px; y: 72px; width: 500px; height: 67px;
-        background: #fff3e9; border-radius: 12px;
+    if root.warning != "": Rectangle {
+        x: 24px; y: 72px; width: 500px; height: 64px;
+        background: Theme.dark ? #472e35 : #fff3e9; border-radius: 12px;
         Text {
             x: 12px; width: 476px; height: parent.height;
-            text: root.notice; color: #a23028;
+            text: root.warning; color: Theme.error;
             font-size: 13px; wrap: word-wrap; vertical-alignment: center;
         }
     }
-    if root.about: Rectangle {
-        background: #fffdf8;
-        TouchArea { }
-        Image { x: 232px; y: 75px; width: 84px; height: 84px; source: @image-url("../assets/icon.svg"); }
+    }
+
+    if root.page > 0: Rectangle {
+        Link {
+            x: 24px; y: 23px; width: 92px; height: 36px;
+            label: "‹  " + @tr("Back"); filled: true; clicked => { root.back(); }
+        }
         Label {
-            y: 172px; width: parent.width; height: 50px;
-            horizontal-alignment: center; font-size: 26px; font-weight: 800;
-            text: "Look the Hand " + root.version;
+            x: 128px; y: 18px; height: 46px; width: 292px;
+            font-size: 22px; font-weight: 800; horizontal-alignment: center;
+            text: root.page == 1 ? @tr("Settings") : root.page == 2 ? @tr("Shortcuts") : @tr("About");
         }
-        Text {
-            y: 235px; width: parent.width; height: 84px;
-            horizontal-alignment: center; color: #53586a;
-            font-size: 14px;
-            text: "© 2026 Armando Bueno · MIT\nTipografía Inter · SIL OFL 1.1\n\n" +
-                (root.tray ? "Al cerrar el panel, la mano sigue en la bandeja." : "Al cerrar el panel, se cierra la aplicación.");
-        }
-        AboutSlint { x: 114px; y: 370px; width: 320px; height: 118px; }
-        ActionButton {
-            x: 164px; y: 536px; width: 220px; height: 50px;
-            legend: "Volver al panel"; shortcut: "Esc"; primary: true;
-            clicked => { root.about = false; }
-        }
-        focus := FocusScope {
+        Label { x: 430px; y: 23px; height: 36px; width: 90px; horizontal-alignment: right; font-size: 13px; color: Theme.muted; text: "v" + root.version; }
+        Divider { x: 24px; y: 77px; }
+        back-keys := FocusScope {
             key-pressed(event) => {
-                if event.text == Key.Escape { root.about = false; return accept; }
+                if event.text == Key.Escape { root.back(); return accept; }
                 reject
             }
             init => { self.focus(); }
         }
+    }
+
+    if root.page == 1: Rectangle {
+        Label { x: 25px; y: 92px; height: 38px; text: @tr("Language"); }
+        ComboBox {
+            x: 240px; y: 92px; width: 284px; height: 38px;
+            model: [@tr("System"),"English","Español","Français","Deutsch","Italiano","Português"];
+            current-index <=> root.language;
+            selected(_) => { root.customize(); }
+        }
+        Label { x: 25px; y: 141px; height: 38px; text: @tr("Theme"); }
+        Segments {
+            x: 183px; y: 141px; width: 341px; height: 38px;
+            labels: [@tr("System"),@tr("Light"),@tr("Dark")];
+            value: root.theme;
+            select(i) => { root.theme = i; root.customize(); }
+        }
+        ActionButton {
+            x: 24px; width: 500px; y: 195px; height: 46px;
+            legend: @tr("Shortcuts"); shortcut: root.toggle-key + "   " + root.point-key + "   " + root.hide-key + "    ›";
+            clicked => { root.page = 2; }
+        }
+        Divider { x: 24px; y: 259px; }
+        Section { x: 25px; y: 269px; height: 24px; text: @tr("Effects"); }
+        SwitchRow { x: 17px; width: 514px; y: 296px; height: 37px; label: root.effects[0]; checked: root.left-on; flip => { root.left-on = !root.left-on; root.customize(); } }
+        SwitchRow { x: 17px; width: 514px; y: 333px; height: 37px; label: root.effects[1]; checked: root.right-on; flip => { root.right-on = !root.right-on; root.customize(); } }
+        SwitchRow { x: 17px; width: 514px; y: 370px; height: 37px; label: root.effects[2]; checked: root.attention-on; flip => { root.attention-on = !root.attention-on; root.customize(); } }
+        SwitchRow { x: 17px; width: 514px; y: 407px; height: 37px; label: @tr("Reduce motion"); checked: root.reduced; flip => { root.reduced = !root.reduced; root.customize(); } }
+        Divider { x: 24px; y: 454px; }
+        Section { x: 25px; y: 464px; height: 24px; text: @tr("Startup"); }
+        SwitchRow { x: 17px; width: 514px; y: 490px; height: 39px; label: @tr("Launch at login"); checked: root.login; flip => { root.set-login-enabled(!root.login); } }
+        SwitchRow { x: 17px; width: 514px; y: 530px; height: 39px; label: @tr("Start in the tray"); checked: root.hidden; flip => { root.hidden = !root.hidden; root.customize(); } }
+        Divider { x: 24px; y: 581px; }
+        Label {
+            x: 25px; y: 585px; width: 498px; height: 54px; font-size: 13px;
+            wrap: word-wrap; color: root.login-error || root.notice == Notice.storage ? Theme.error : Theme.muted;
+            text: root.login-error ? @tr("Cannot change login settings.") : root.notice == Notice.storage ? root.warning : @tr("Without a tray, the panel opens on startup.");
+        }
+    }
+
+    if root.page == 2 && root.editing < 0: Rectangle {
+        Section { x: 25px; y: 97px; height: 28px; text: @tr("Choose a shortcut to edit it."); }
+        for item[i] in root.actions: ActionButton {
+            x: 24px; y: 143px + i * 70px; width: 500px; height: 56px;
+            legend: item;
+            shortcut: [root.toggle-key,root.point-key,root.hide-key][i] + "    ›";
+            clicked => { root.edit(i); }
+        }
+        Label {
+            x: 25px; y: 362px; width: 496px; height: 78px; wrap: word-wrap;
+            color: root.warning == "" ? Theme.muted : Theme.error;
+            font-size: 14px; text: root.warning == "" ? @tr("Changing a shortcut pauses the hand.") : root.warning;
+        }
+        Divider { x: 24px; y: 550px; }
+        Link {
+            x: 24px; y: 570px; width: 240px; height: 46px;
+            label: @tr("Reset shortcuts"); filled: true;
+            clicked => { root.bind(-1,0,""); }
+        }
+    }
+    if root.page == 2 && root.editing >= 0: Rectangle {
+        Label { x: 25px; y: 98px; height: 35px; text: root.actions[root.editing]; }
+        Segments {
+            x: 24px; y: 145px; width: 500px; height: 44px;
+            labels: root.chords; value: root.modifiers;
+            select(i) => { root.modifiers = i; }
+        }
+        for key[i] in ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"]: Rectangle {
+            x: 24px + mod(i, 7) * 72px;
+            y: 212px + floor(i / 7) * 54px;
+            width: 67px; height: 48px; border-radius: 10px;
+            background: root.letter == key ? Theme.active : letter-hit.hovered ? Theme.hover : Theme.soft;
+            Label {
+                width: parent.width; height: parent.height;
+                horizontal-alignment: center;
+                text: key; color: root.letter == key ? Theme.canvas : Theme.ink;
+            }
+            letter-hit := Hit { label: key; activate => { root.letter = key; } }
+        }
+        if root.key-error: Label {
+            x: 25px; width: 496px; y: 441px; height: 60px; wrap: word-wrap;
+            color: Theme.error; font-size: 14px; text: @tr("Each action needs a different shortcut.");
+        }
+        ActionButton {
+            x: 24px; y: 555px; width: 500px; height: 56px;
+            legend: @tr("Save shortcut"); primary: true; shortcut: root.chords[root.modifiers] + "+" + root.letter;
+            clicked => { root.bind(root.editing, root.modifiers, root.letter); }
+        }
+    }
+    if root.page == 3: Rectangle {
+        Image { x: 232px; y: 103px; width: 84px; height: 84px; source: @image-url("../assets/icon.svg"); }
+        Label {
+            y: 195px; width: parent.width; height: 44px;
+            horizontal-alignment: center; font-size: 26px; font-weight: 800;
+            text: "Look the Hand " + root.version;
+        }
+        Text {
+            y: 249px; width: parent.width; height: 75px;
+            horizontal-alignment: center; color: Theme.muted;
+            font-size: 14px;
+            text: "© 2026 Armando Bueno · MIT\nInter · SIL OFL 1.1\n\n" +
+                (root.tray ? @tr("The app stays in the tray when you close the panel.") : @tr("Closing the panel quits the app."));
+        }
+        Rectangle {
+            x: 158px; y: 333px; width: 232px; height: 111px;
+            border-radius: 12px;
+            background: Palette.color-scheme == ColorScheme.dark ? #282f45 : #fffdf8;
+            AboutSlint { width: parent.width; height: parent.height; }
+        }
+        Divider { x: 24px; y: 461px; }
+        Label {
+            x: 25px; y: 471px; width: 498px; height: 68px; wrap: word-wrap;
+            horizontal-alignment: center; font-size: 14px;
+            color: Theme.muted;
+            text: root.update == Check.checking ? @tr("Checking GitHub…")
+                : root.update == Check.new ? @tr("New version") + " · " + root.latest
+                : root.update == Check.current ? @tr("You’re up to date.")
+                : root.update == Check.unknown ? @tr("Could not verify the version. Open Releases in your browser.")
+                : root.update == Check.browser ? "github.com/n1rocket/look-the-hand/releases"
+                : @tr("Checks GitHub only when you ask.");
+        }
+        Link { x: 24px; y: 555px; width: 269px; height: 48px; filled: true; label: @tr("Check for updates"); clicked => { root.check-updates(); } }
+        Link { x: 305px; y: 555px; width: 219px; height: 48px; filled: true; label: @tr("Open Releases"); clicked => { root.open-releases(); } }
     }
 }

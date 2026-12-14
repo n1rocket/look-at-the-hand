@@ -80,7 +80,7 @@ xprop -id "$panel" WM_CLASS | grep -q '"io.lookthehand"'
 /usr/bin/python3 tests/tray-host.py close "$panel"
 sleep .35
 if xdotool search --onlyvisible --name '^Look the Hand$'; then exit 1; fi
-tray "Activar mano"
+tray "Enable hand"
 expect_state IsViewable
 xdotool mousemove 660 415
 sleep .15
@@ -91,12 +91,49 @@ left=$(pixels)
 xdotool click 3
 right=$(pixels)
 [[ $rest != "$left" && $rest != "$right" && $left != "$right" ]]
-tray "Desactivar mano"
+tray "Disable hand"
 expect_state IsUnMapped
 tray open
 sleep .4
 xdotool search --onlyvisible --name '^Look the Hand$'
-tray Salir
+# A second launch reopens the existing panel, even with no visible windows.
+panel=$(xdotool search --onlyvisible --name '^Look the Hand$' | head -1)
+/usr/bin/python3 tests/tray-host.py close "$panel"
+sleep .35
+timeout 4 "$binary"
+sleep .6
+xdotool search --onlyvisible --name '^Look the Hand$'
+click() { xdotool mousemove "$1" "$2" click 1; sleep .17; }
+# Use the live UI to change the toggle to Ctrl+Shift+A and turn off attention.
+click 72 606
+click 482 160
+click 498 390
+click 498 426
+click 498 510
+test -s "$XDG_CONFIG_HOME/autostart/io.lookthehand.desktop"
+click 498 510
+test ! -e "$XDG_CONFIG_HOME/autostart/io.lookthehand.desktop"
+click 498 550
+click 132 215
+click 120 163
+click 264 163
+click 56 236
+click 139 580
+xdotool key ctrl+shift+a
+expect_state IsViewable
+xdotool key ctrl+alt+k
+expect_state IsUnMapped
+xdotool key ctrl+alt+j
+sleep .25
+expect_state IsUnMapped
+python3 - "$XDG_CONFIG_HOME/look-the-hand/settings.json" <<'PY'
+import json,sys
+settings = json.load(open(sys.argv[1]))
+assert settings['theme'] == 2 and settings['start_hidden'] and settings['reduced_motion']
+assert settings['effects'] == [True,True,False]
+assert settings['bindings'][0] == {'modifiers':1, 'key':'A'}
+PY
+tray Quit
 for _ in {1..60}; do
     if ! kill -0 "$app" 2>/dev/null; then break; fi
     sleep .05
@@ -104,4 +141,19 @@ done
 ! kill -0 "$app" 2>/dev/null || exit 1
 wait "$app"
 unset app
-echo "X11 OK. Shortcuts, click-through, both click effects, pinning, tray and exit."
+# The new bindings survive restart. A hidden start must keep the app reachable.
+"$binary" &
+app=$!
+sleep .8
+if xdotool search --onlyvisible --name '^Look the Hand$'; then exit 1; fi
+xdotool key ctrl+shift+a
+expect_state IsViewable
+xdotool key ctrl+alt+k
+expect_state IsUnMapped
+tray open
+sleep .4
+xdotool search --onlyvisible --name '^Look the Hand$'
+tray Quit
+wait "$app"
+unset app
+echo "X11 OK. Shortcuts, click-through, effects, pinning, tray, preferences and restart."

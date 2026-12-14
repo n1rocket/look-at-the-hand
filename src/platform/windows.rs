@@ -26,8 +26,8 @@ fn check(ok: i32) -> io::Result<()> {
 }
 
 impl Overlay {
-    pub fn new() -> Result<Self> {
-        let keys = Shortcuts::new()?;
+    pub fn new(bindings: [crate::model::Binding; 3]) -> Result<Self> {
+        let keys = Shortcuts::new(bindings)?;
         // SAFETY: STATIC is a system class. The window is created, used and
         // destroyed on Slint's GUI thread. It never accepts mouse or key input.
         let window = unsafe {

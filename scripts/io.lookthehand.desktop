@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Look the Hand
+Comment=Point with a giant glove during presentations
+Comment[es]=Señala con una mano gigante durante una presentación
+Comment[fr]=Montrez un élément avec un gant géant pendant vos présentations
+Comment[de]=Bei Präsentationen mit einem großen Handschuh zeigen
+Comment[it]=Indica con un guanto gigante durante le presentazioni
+Comment[pt]=Aponte com uma luva gigante durante apresentações
+Exec=look-the-hand
+Icon=look-the-hand
+Terminal=false
+Categories=Utility;Accessibility;
+StartupWMClass=io.lookthehand

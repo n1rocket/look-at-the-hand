@@ -38,6 +38,46 @@ impl Effect {
     }
 }
 
+pub const LANGUAGES: [&str; 7] = ["auto", "en", "es", "fr", "de", "it", "pt"];
+
+pub fn language(index: usize, system: &str) -> &'static str {
+    if let Some(&lang) = LANGUAGES.get(index).filter(|&&id| id != "auto") {
+        return lang;
+    }
+    let base = system.split(['-', '_', '.', '@']).next().unwrap_or("");
+    LANGUAGES[1..]
+        .iter()
+        .copied()
+        .find(|code| base.eq_ignore_ascii_case(code))
+        .unwrap_or("en")
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Binding {
+    pub modifiers: usize,
+    pub key: char,
+}
+
+impl Binding {
+    pub const MODIFIERS: [&'static str; 3] = ["Ctrl+Alt", "Ctrl+Shift", "Alt+Shift"];
+
+    pub fn chord(self) -> String {
+        format!("{}+{}", Self::MODIFIERS[self.modifiers], self.key)
+    }
+
+    pub fn label(self) -> String {
+        if cfg!(target_os = "macos") {
+            self.chord().replace("Alt", "Opt")
+        } else {
+            self.chord()
+        }
+    }
+
+    pub fn valid(self) -> bool {
+        self.modifiers < Self::MODIFIERS.len() && self.key.is_ascii_uppercase()
+    }
+}
+
 pub const SIZES: [f32; 3] = [0.55, 0.81, 1.08];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -46,6 +86,12 @@ pub struct Settings {
     pub color: usize,
     pub size: usize,
     pub wide: bool,
+    pub language: usize,
+    pub theme: usize,
+    pub effects: [bool; 3],
+    pub reduced_motion: bool,
+    pub start_hidden: bool,
+    pub bindings: [Binding; 3],
 }
 
 impl Default for Settings {
@@ -54,12 +100,18 @@ impl Default for Settings {
             color: 0,
             size: 1,
             wide: false,
+            language: 0,
+            theme: 0,
+            effects: [true; 3],
+            reduced_motion: false,
+            start_hidden: false,
+            bindings: ['H', 'J', 'K'].map(|key| Binding { modifiers: 0, key }),
         }
     }
 }
 
 impl Settings {
-    fn file() -> Result<PathBuf> {
+    pub fn file() -> Result<PathBuf> {
         Ok(ProjectDirs::from("io", "LookTheHand", "look-the-hand")
             .context("No se encontró el directorio de preferencias")?
             .config_dir()
@@ -71,10 +123,38 @@ impl Settings {
         if !path.try_exists()? {
             return Ok(Self::default());
         }
-        let mut prefs: Self = serde_json::from_slice(&fs::read(path)?)?;
+        Self::decode(&fs::read(path)?)
+    }
+
+    fn decode(bytes: &[u8]) -> Result<Self> {
+        let mut prefs: Self = serde_json::from_slice(bytes)?;
+        if prefs.language >= LANGUAGES.len() {
+            prefs.language = 0;
+        }
+        if prefs.theme > 2 {
+            prefs.theme = 0;
+        }
+        if !prefs.valid_bindings() {
+            prefs.bindings = Self::default().bindings;
+        }
         prefs.color = prefs.color.min(2);
         prefs.size = prefs.size.min(2);
         Ok(prefs)
+    }
+
+    pub fn valid_bindings(&self) -> bool {
+        self.bindings
+            .iter()
+            .enumerate()
+            .all(|(i, b)| b.valid() && !self.bindings[..i].contains(b))
+    }
+
+    pub fn allows(&self, action: Action) -> bool {
+        match action {
+            Action::Click(effect) => self.effects[effect as usize],
+            Action::Point => self.effects[2],
+            Action::Hide | Action::Toggle => true,
+        }
     }
 
     pub fn save(self) -> Result<()> {
@@ -166,6 +246,14 @@ impl Mode {
         }
     }
 
+    pub fn cancel_disabled(&mut self, settings: &Settings) {
+        if let Some((_, _, effect)) = &self.burst
+            && !settings.effects[*effect as usize]
+        {
+            self.burst = None;
+        }
+    }
+
     pub fn pointing(&self) -> bool {
         matches!(self.burst, Some((_, _, Effect::Attention)))
     }
@@ -194,6 +282,46 @@ impl Mode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn upgrades_settings_and_validates_keys() {
+        let mut p = Settings::decode(br#"{"color":1,"size":2,"wide":true}"#).unwrap();
+        assert_eq!(p.color, 1);
+        assert!(p.wide && p.valid_bindings() && p.effects.iter().all(|e| *e));
+        p.bindings[0] = p.bindings[1];
+        p.language = 123;
+        p.theme = 8;
+        assert!(!p.valid_bindings());
+        let safe = Settings::decode(&serde_json::to_vec(&p).unwrap()).unwrap();
+        assert_eq!(safe.bindings[0].chord(), "Ctrl+Alt+H");
+        assert_eq!((safe.language, safe.theme), (0, 0));
+        assert_eq!(safe.size, 2);
+    }
+
+    #[test]
+    fn localized_or_fallback() {
+        assert_eq!(language(0, "pt_BR.UTF-8"), "pt");
+        assert_eq!(language(0, "es-MX"), "es");
+        assert_eq!(language(0, "ja"), "en");
+        assert_eq!(language(4, "pt"), "de");
+    }
+
+    #[test]
+    fn switches_cancel_only_their_own_effect() {
+        let mut mode = Mode::default();
+        mode.apply(Action::Point, Instant::now(), at(2));
+        let mut p = Settings {
+            effects: [false, true, true],
+            ..Settings::default()
+        };
+        mode.cancel_disabled(&p);
+        assert!(mode.pointing());
+        assert!(!p.allows(Action::Click(Effect::Left)));
+        assert!(p.allows(Action::Click(Effect::Right)));
+        p.effects[2] = false;
+        mode.cancel_disabled(&p);
+        assert!(!mode.pointing() && !p.allows(Action::Point) && p.allows(Action::Hide));
+    }
+
     fn at(x: i32) -> Target {
         Target {
             x,

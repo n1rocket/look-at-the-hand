@@ -6,18 +6,18 @@
 Point at a chart, distinguish left and right clicks, or give one spot six quick taps.</p>
 
 <p align="center">
-  <a href="https://github.com/n1rocket/look-the-hand/releases/tag/v0.1.1"><img src="docs/badges/version.svg" alt="Release 0.1.1"></a>
+  <a href="https://github.com/n1rocket/look-the-hand/releases/tag/v0.2.0"><img src="docs/badges/version.svg" alt="Release 0.2.0"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="MIT license"></a>
   <a href="https://github.com/n1rocket/look-the-hand/actions/workflows/desktop.yml"><img src="docs/badges/platforms.svg" alt="Linux, Windows and macOS builds"></a>
-  <a href="Cargo.toml"><img src="docs/badges/rust.svg" alt="Rust 2024 edition"></a>
+  <a href="https://github.com/n1rocket/look-the-hand/blob/master/Cargo.toml"><img src="docs/badges/rust.svg" alt="Rust 2024 edition"></a>
 </p>
 
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
   <a href="docs/guide.md">User guide</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="https://github.com/n1rocket/look-the-hand/blob/master/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/n1rocket/look-the-hand/blob/master/CONTRIBUTING.md">Contribute</a>
 </p>
 
 ![Live screen recording of the glove highlighting weekly sign-ups with rings, purple brackets and a tapping animation](docs/demo.gif)
@@ -28,21 +28,25 @@ For example, point to the yellow column and press **Ctrl + Alt + J**. The glove 
 
 ## Install
 
-Download the archive for your system from [**Releases**](https://github.com/n1rocket/look-the-hand/releases/latest). Each release includes a SHA-256 checksum file. See [installation and removal](docs/install.md) for verification commands, prerequisites and uninstall steps.
+Quit any running copy before updating. For checksums, prerequisites, command-line options and removal, see the [installation guide](docs/install.md). Every [release](https://github.com/n1rocket/look-the-hand/releases/latest) includes SHA-256 checksums.
 
-| Platform | Download | Install |
+| Platform | Recommended download | Install |
 | --- | --- | --- |
-| Linux x86-64 | [tar.gz](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.1/look-the-hand-linux-x86_64.tar.gz) | Extract the archive, open the `look-the-hand` folder and run `bash scripts/install-linux.sh`. |
-| Windows x64 | [ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.1/look-the-hand-windows-x86_64.zip) | Extract all files and open `look-the-hand.exe`. The optional PowerShell installer adds a Start menu shortcut. |
-| macOS, Apple silicon and Intel | [Universal ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.1/look-the-hand-macos-universal.zip) | Unzip and drag **Look the Hand.app** into Applications. |
+| Windows x64 | [Setup EXE](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-windows-setup-x86_64.exe) | Open the wizard and follow the steps. Includes a Start menu shortcut and uninstaller. |
+| macOS · Apple silicon and Intel | [Installer PKG](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.pkg) or [Disk image DMG](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.dmg) | Run Installer or drag the app from the disk image to Applications. |
+| Ubuntu 24.04+ and compatible Debian systems | [DEB](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-linux-amd64.deb) | Open with the software installer. |
+| Fedora and compatible RPM systems | [RPM](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-linux-x86_64.rpm) | Open with the software installer. |
+| Arch Linux and CachyOS | [pacman package](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-0.2.0-1-x86_64.pkg.tar.zst) | Use the local package installer or `sudo pacman -U ./look-the-hand-0.2.0-1-x86_64.pkg.tar.zst`. |
 
-**Before downloading** · The Windows executable is unsigned. The Mac app is ad hoc signed and has no Apple notarization. Some systems may block these downloads. You can also [build from source](#build-from-source).
+For portable use, download the [Linux archive](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-linux-x86_64.tar.gz), [Windows ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-windows-x86_64.zip) or [Mac ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.zip). Linux builds require x86-64 and glibc 2.39 or later.
+
+**Before downloading** · The Windows downloads and Mac installer are unsigned. The Mac app has an ad hoc signature and no Apple notarization. Some systems may block these downloads. You can also [build from source](#build-from-source).
 
 **Linux support** · The desktop overlay supports X11 and KDE Plasma 6 on Wayland. Click animations on KDE require a KWin session with scripted effects and mouse button notifications. Other Wayland desktops, including GNOME Wayland, currently have the panel preview only. A StatusNotifier host is required for the Linux tray.
 
 ## Keyboard shortcuts
 
-The app starts paused. Try the three play buttons below the yellow preview, then switch to your presentation and use a shortcut. The interface in 0.1.1 is in Spanish.
+The app starts paused. Try the three play buttons below the yellow preview, then switch to your presentation and use a shortcut. These are the defaults. To change one, open **Settings → Shortcuts**, pick the action, choose the modifiers and a letter, then save.
 
 | Action | Linux and Windows | macOS |
 | --- | --- | --- |
@@ -61,9 +65,16 @@ Ordinary clicks animate only while the glove is active. Move away to cancel a ri
 
 ### Panel and tray
 
-<img src="docs/panel.png" width="420" alt="Spanish settings panel with three effect previews, color swatches, size and spotlight area">
+<p align="center">
+  <img src="docs/panel.png" width="31%" alt="Control panel with a glove preview">
+  <img src="docs/settings.png" width="31%" alt="Dark settings screen with switches for effects, motion and startup">
+  <img src="docs/shortcuts.png" width="31%" alt="Shortcut editor with modifier combinations and letter keys">
+</p>
 
-Choose red, green or blue, one of three sizes and either a precise point or a wider area. The panel saves those choices locally. With a tray host, closing the panel keeps the app running. Choose **Mostrar panel** to reopen it or **Salir** to quit. Without a tray host, closing the panel quits.
+- Pick a color, size and effect area. Turn each effect on or off independently. **Reduce motion** replaces the moving effects with static highlights.
+- Choose **System**, **Light** or **Dark** and a language. The panel and tray support English, Español, Français, Deutsch, Italiano and Português. Other system languages fall back to English.
+- **Launch at login** and **Start in the tray** are separate opt-in settings. Open the app again to bring the existing panel back. With no tray host, closing the panel quits the app.
+- Use **About → Check for updates** for a manual version check. It uses GitHub CLI when available or asks the public GitHub API. For restricted releases, sign in through GitHub CLI or choose **Open Releases** and use your browser.
 
 For a video call, share the entire display. A single-window capture may leave out the separate overlay. The app does not record your screen, store pointer history or send analytics.
 
@@ -77,7 +88,7 @@ cd look-the-hand
 cargo run --release --locked
 ```
 
-Pass `-- --active` to Cargo to start with the glove visible. See the [contributor guide](CONTRIBUTING.md) for tests, code layout, packaging and the release process.
+Pass `-- --active` to Cargo to start with the glove visible. See the [contributor guide](https://github.com/n1rocket/look-the-hand/blob/master/CONTRIBUTING.md) for tests, code layout, packaging and the release process.
 
 ## License
 

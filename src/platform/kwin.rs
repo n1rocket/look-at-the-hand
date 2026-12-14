@@ -24,10 +24,14 @@ pub struct Kwin {
     tracking: bool,
     buttons: Option<Buttons>,
     warning: String,
+    shortcuts: String,
 }
 
 impl Kwin {
-    pub fn connect() -> Result<Self> {
+    pub fn connect(
+        bindings: [crate::model::Binding; 3],
+        labels: [slint::SharedString; 3],
+    ) -> Result<Self> {
         let bus = LocalConnection::new_session()?;
         let (owner,): (String,) = bus
             .with_proxy("org.freedesktop.DBus", "/org/freedesktop/DBus", TIMEOUT)
@@ -48,6 +52,13 @@ impl Kwin {
             tracking: false,
             buttons: None,
             warning: String::new(),
+            shortcuts: serde_json::to_string(
+                &bindings
+                    .into_iter()
+                    .zip(labels)
+                    .map(|(b, label)| (b.chord(), label.to_string()))
+                    .collect::<Vec<_>>(),
+            )?,
         };
         // Clean up our own scripts after an abnormal exit, once we own the name.
         desktop.unload(FOLLOW)?;
@@ -70,6 +81,7 @@ impl Kwin {
             .suffix(".js")
             .tempfile()?;
         let js = include_str!("kwin.js")
+            .replace("@KEYS@", &self.shortcuts)
             .replace("@BUS@", &self.bus.unique_name())
             .replace("@TRACK@", if name == FOLLOW { "true" } else { "false" });
         script.write_all(js.as_bytes())?;
@@ -160,10 +172,12 @@ impl Desktop for Kwin {
             if enabled {
                 self.start(FOLLOW)?;
                 self.warning.clear();
-                self.buttons = Buttons::start(&self.bus, &self.owner).map_err(|e| {
-                    eprintln!("KWin: {e:#}");
-                    self.warning = "KWin no admite efectos de clic en esta sesión. Puedes seguir usando los atajos.".into();
-                }).ok();
+                self.buttons = Buttons::start(&self.bus, &self.owner)
+                    .map_err(|e| {
+                        eprintln!("KWin: {e:#}");
+                        self.warning = "kwin".into();
+                    })
+                    .ok();
             } else {
                 if let Some(buttons) = self.buttons.take() {
                     buttons.stop(&self.bus, &self.owner);

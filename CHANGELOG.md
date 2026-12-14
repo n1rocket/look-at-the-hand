@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/n1rocket/look-the-hand/releases/tag/v0.2.0) · 2026-12-14
+
+- Install with the Windows setup wizard, macOS package or disk image, or a Linux DEB, RPM or Arch package. Portable archives remain available.
+- Use the panel and tray in six languages. Select a light, dark or system theme.
+- Change global shortcuts and switch individual effects on or off. Reduced motion keeps the highlights still.
+- Choose whether to launch at login and start in the tray. Starting a second copy brings back the panel.
+- Check for updates on demand from About. Existing pointer preferences carry over.
+
 ## [0.1.1](https://github.com/n1rocket/look-the-hand/releases/tag/v0.1.1) · 2026-12-14
 
 - The new app icon shares the pointer's glove and stays legible at tray sizes.

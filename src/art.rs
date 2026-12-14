@@ -56,6 +56,20 @@ fn ring(
     );
 }
 
+// A stationary highlight keeps the same target and lifetime without flashing or bouncing.
+fn still_frame(prefs: Settings, phase: Option<Animation>) -> Option<Animation> {
+    phase.map(|mut a| {
+        if prefs.reduced_motion {
+            a.phase = match a.effect {
+                Effect::Left => 0.08,
+                Effect::Right => 0.25,
+                Effect::Attention => 0.0,
+            };
+        }
+        a
+    })
+}
+
 impl Art {
     pub fn new(color: usize) -> Self {
         let (glint, base, shade, accent) = match color {
@@ -91,7 +105,7 @@ impl Art {
             (x as f32, y as f32),
             facing,
             scale,
-            phase,
+            still_frame(prefs, phase),
             if prefs.wide { 94.0 } else { 39.0 },
         );
         Frame {
@@ -116,7 +130,7 @@ impl Art {
             (x, y),
             Facing::default(),
             scale,
-            phase,
+            still_frame(prefs, phase),
             if prefs.wide { 31.0 } else { 15.0 },
         );
         pixels
@@ -292,6 +306,20 @@ impl Art {
 mod tests {
     use super::*;
     #[test]
+    fn reduced_motion_has_identical_pixels_at_different_times() {
+        let art = Art::new(0);
+        let prefs = Settings {
+            reduced_motion: true,
+            ..Settings::default()
+        };
+        for effect in [Effect::Left, Effect::Right, Effect::Attention] {
+            let frame = |phase| art.preview(prefs, Some(Animation { effect, phase }));
+            assert_eq!(frame(0.01).data(), frame(0.78).data());
+            assert_ne!(frame(0.01).data(), art.preview(prefs, None).data());
+        }
+    }
+
+    #[test]
     fn hotspot_and_transparency_survive_all_flips_and_sizes() {
         for size in 0..3 {
             let art = Art::new(size);
@@ -320,6 +348,7 @@ mod tests {
                             size,
                             color: size,
                             wide: true,
+                            ..Settings::default()
                         },
                         Facing { left, up },
                         phase,

@@ -21,17 +21,12 @@ if [[ -f THIRD-PARTY.txt ]]; then
     install -Dm644 THIRD-PARTY.txt "$data/look-the-hand/THIRD-PARTY.txt"
 fi
 mkdir -p "$(dirname "$entry")"
-cat > "$entry" <<DESKTOP
-[Desktop Entry]
-Type=Application
-Name=Look the Hand
-Comment=Point with a giant glove during presentations
-Comment[es]=Señala con una mano gigante durante una presentación
-Exec="$dest"
-Icon=look-the-hand
-Terminal=false
-Categories=Utility;Accessibility;
-StartupWMClass=io.lookthehand
-DESKTOP
+while IFS= read -r line; do
+    if [[ "$line" == Exec=* ]]; then
+        printf 'Exec="%s"\n' "${dest//%/%%}"
+    else
+        printf '%s\n' "$line"
+    fi
+done < scripts/io.lookthehand.desktop > "$entry"
 chmod 644 "$entry"
 printf 'Installed %s\n' "$dest"

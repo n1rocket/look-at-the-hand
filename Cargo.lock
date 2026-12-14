@@ -2397,7 +2397,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "look-the-hand"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "ctrlc",
@@ -2409,13 +2409,16 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
  "resvg 0.45.1",
+ "semver",
  "serde",
  "serde_json",
  "slint",
  "slint-build",
+ "sys-locale",
  "tempfile",
  "wayland-client",
  "wayland-protocols-wlr",
+ "webbrowser",
  "windows-sys 0.61.2",
  "winresource",
  "x11rb",

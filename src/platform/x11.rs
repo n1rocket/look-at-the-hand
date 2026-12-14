@@ -24,7 +24,7 @@ pub struct Overlay {
 }
 
 impl Overlay {
-    pub fn new() -> Result<Self> {
+    pub fn new(bindings: [crate::model::Binding; 3]) -> Result<Self> {
         let (conn, num) = x11rb::connect(None)?;
         let screen = &conn.setup().roots[num];
         let root = screen.root;
@@ -82,7 +82,7 @@ impl Overlay {
         )?
         .check()?;
         conn.create_gc(gc, window, &CreateGCAux::new())?.check()?;
-        let keys = Shortcuts::new()?;
+        let keys = Shortcuts::new(bindings)?;
         let raw = xinput::xi_query_version(&conn, 2, 1)
             .ok()
             .and_then(|c| c.reply().ok())

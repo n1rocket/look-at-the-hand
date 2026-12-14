@@ -40,6 +40,9 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>look-the-hand</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array><string>en</string><string>es</string><string>fr</string><string>de</string><string>it</string><string>pt</string></array>
   <key>CFBundleName</key><string>Look the Hand</string>
   <key>CFBundleIdentifier</key><string>io.lookthehand.app</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -55,3 +58,25 @@ lipo "$app/Contents/MacOS/look-the-hand" -verify_arch arm64 x86_64
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 ditto -c -k --keepParent "$app" dist/look-the-hand-macos-universal.zip
+
+# A Finder disk image and a guided Installer package, both using the verified bundle.
+staging=$(mktemp -d)
+trap 'rm -rf "$staging"' EXIT
+mkdir "$staging/image" "$staging/root"
+ditto "$app" "$staging/image/Look the Hand.app"
+ln -s /Applications "$staging/image/Applications"
+hdiutil create -quiet -ov -format UDZO -fs HFS+ -volname "Look the Hand" \
+    -srcfolder "$staging/image" dist/look-the-hand-macos-universal.dmg
+hdiutil verify dist/look-the-hand-macos-universal.dmg
+ditto "$app" "$staging/root/Look the Hand.app"
+pkgbuild --analyze --root "$staging/root" "$staging/components.plist"
+plutil -replace 0.BundleIsRelocatable -bool NO "$staging/components.plist"
+pkgbuild --root "$staging/root" --component-plist "$staging/components.plist" \
+    --identifier io.lookthehand.app --version "$version" --install-location /Applications \
+    dist/look-the-hand-macos-universal.pkg
+pkgutil --expand-full dist/look-the-hand-macos-universal.pkg "$staging/expanded"
+installed=$(find "$staging/expanded" -name 'Look the Hand.app' -type d -print -quit)
+test -n "$installed"
+codesign --verify --strict "$installed"
+cmp "$installed/Contents/MacOS/look-the-hand" "$app/Contents/MacOS/look-the-hand"
+test "$("$installed/Contents/MacOS/look-the-hand" --version)" = "look-the-hand $version"

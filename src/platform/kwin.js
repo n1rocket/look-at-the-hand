@@ -28,12 +28,14 @@ if (@TRACK@) {
     workspace.cursorPosChanged.connect(move);
     move();
 } else {
-    function bind(name, label, key) {
-        registerShortcut("LookTheHand-" + name, "Look the Hand · " + label, "Ctrl+Alt+" + key,
+    // KGlobalAccel persists assignments by action ID. A changed chord needs its own ID.
+    const bindings = @KEYS@;
+    ["toggle", "point", "hide"].forEach((name, i) => {
+        const [chord, label] = bindings[i];
+        const suffix = chord === ["Ctrl+Alt+H", "Ctrl+Alt+J", "Ctrl+Alt+K"][i]
+            ? "" : "-" + chord.replace(/\+/g, "-");
+        registerShortcut("LookTheHand-" + name + suffix, "Look the Hand · " + label, chord,
             function () { notify(name, function () {}); });
-    }
-    bind("toggle", "Activar o desactivar", "H");
-    bind("point", "Señalar", "J");
-    bind("hide", "Ocultar", "K");
+    });
     notify("ready", function () {});
 }

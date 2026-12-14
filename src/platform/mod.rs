@@ -1,12 +1,9 @@
 use crate::{
     art::Frame,
-    model::{Action, Target},
+    model::{Action, Binding, Target},
 };
 use anyhow::{Context, Result};
-use global_hotkey::{
-    GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState,
-    hotkey::{Code, HotKey, Modifiers},
-};
+use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState, hotkey::HotKey};
 
 #[cfg(target_os = "linux")]
 mod buttons;
@@ -41,16 +38,19 @@ pub trait Desktop {
     }
 }
 
-pub fn connect() -> Result<Box<dyn Desktop>> {
+pub fn connect(
+    bindings: [Binding; 3],
+    _labels: [slint::SharedString; 3],
+) -> Result<Box<dyn Desktop>> {
     #[cfg(target_os = "linux")]
     if std::env::var("XDG_SESSION_TYPE").is_ok_and(|s| s == "wayland")
         || (std::env::var_os("WAYLAND_DISPLAY").is_some()
             && std::env::var("XDG_SESSION_TYPE").as_deref() != Ok("x11"))
     {
-        return Ok(Box::new(kwin::Kwin::connect()?));
+        return Ok(Box::new(kwin::Kwin::connect(bindings, _labels)?));
     }
 
-    Ok(Box::new(native::Overlay::new()?))
+    Ok(Box::new(native::Overlay::new(bindings)?))
 }
 
 struct Shortcuts {
@@ -60,32 +60,25 @@ struct Shortcuts {
 }
 
 impl Shortcuts {
-    fn new() -> Result<Self> {
+    fn new(bindings: [Binding; 3]) -> Result<Self> {
         let manager =
             GlobalHotKeyManager::new().context("No se pudieron iniciar los atajos globales")?;
         let mut keys = Vec::new();
         let mut failed = Vec::new();
-        for (code, letter, action) in [
-            (Code::KeyH, "H", Action::Toggle),
-            (Code::KeyJ, "J", Action::Point),
-            (Code::KeyK, "K", Action::Hide),
-        ] {
-            let hotkey = HotKey::new(Some(Modifiers::CONTROL | Modifiers::ALT), code);
+        for (binding, action) in
+            bindings
+                .into_iter()
+                .zip([Action::Toggle, Action::Point, Action::Hide])
+        {
+            let hotkey: HotKey = binding.chord().parse()?;
             if let Err(e) = manager.register(hotkey) {
-                eprintln!("Ctrl+Alt+{letter}: {e}");
-                failed.push(letter);
+                eprintln!("{}: {e}", binding.chord());
+                failed.push(binding.label());
             } else {
                 keys.push((hotkey, action));
             }
         }
-        let warning = if failed.is_empty() {
-            String::new()
-        } else {
-            format!(
-                "Atajo no disponible (Ctrl + Alt + {}). Prueba con los botones.",
-                failed.join(", ")
-            )
-        };
+        let warning = failed.join(", ");
         Ok(Self {
             manager,
             keys,

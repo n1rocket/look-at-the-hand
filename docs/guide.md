@@ -2,23 +2,29 @@
 
 Launch the app before a presentation. Leave it paused while setting up. Click the yellow preview with either mouse button, or use one of the three play controls. These previews work without global shortcuts.
 
-| Spanish control | What it does |
-| --- | --- |
-| Activar mano / Desactivar | Start or stop following the pointer. |
-| Clic izquierdo / Clic derecho | Preview the rings or the violet brackets. |
-| Atención | Give one spot six quick taps. The play control previews this in the panel. The shortcut marks the current desktop position. |
-| Color de la varita | Choose red, green or blue. |
-| Tamaño | Choose normal, large or extra large. |
-| Área del efecto | Use **Punto** for a detail or **Zona amplia** for a wider area. |
-| Ocultar | Cancel any animation and turn tracking off. |
-| Acerca de | Show the version and credits. |
-| Salir | Quit the app, remove the tray icon and release shortcuts. |
+## Settings
 
-The shortcut modifier is **Ctrl + Alt** on Linux and Windows, **Control + Option** on macOS. Add **H** to toggle, **J** for attention or **K** to hide. Press **J** while paused to point once. The hand disappears when the animation ends. Attention never generates mouse events.
+Open **Settings** from the panel or tray. Changes are saved as you make them.
+
+| Control | Behavior |
+| --- | --- |
+| Language | System follows the operating system on launch. English is the fallback. Choose English, Español, Français, Deutsch, Italiano or Português to override it. |
+| Theme | Follow the system, or choose Light or Dark. The yellow preview keeps the same colors on both themes. |
+| Shortcuts | Choose the action, select a modifier pair and a letter from A to Z, then save. **Reset shortcuts** restores the three defaults. Editing shortcuts pauses the pointer. |
+| Effects | Toggle left click, right click and attention independently. The panel still lets you preview all three. If attention is off, the shortcut has no effect. |
+| Reduce motion | Use stationary rings, brackets and a star instead of ripples, rotation and tapping. |
+| Launch at login | Add or remove a login entry for the current user. This is off by default. |
+| Start in the tray | Hide the panel on launch when the desktop and tray are available. Launch the app again or use **Show panel** to reopen it. |
+
+**Enable hand** starts tracking. Choose red, green or blue, one of three sizes and either a precise point or a wider area. The default shortcut modifier is **Ctrl + Alt** on Linux and Windows and **Control + Option** on macOS. Add **H** to toggle, **J** for attention or **K** to hide. Press **J** while paused to point once. The hand disappears when the animation ends. Attention never generates mouse events.
+
+## Updates
+
+**About → Check for updates** asks GitHub for the latest stable version. A signed-in installation of GitHub CLI can read restricted releases. If that check fails, the app tries the public GitHub API using curl. **Open Releases** opens GitHub in your browser. The app does not download or run an installer on its own.
 
 ## Tray
 
-Look for the yellow glove in the system tray or Mac menu bar. On Windows check the overflow area. Use **Mostrar panel** to reopen settings. The menu also allows toggling, pointing, hiding, viewing credits and quitting. When a host is present, closing the settings window leaves the shortcuts available.
+Look for the yellow glove in the system tray or Mac menu bar. On Windows check the overflow area. Use **Show panel** to reopen settings. The menu also allows toggling, pointing, hiding, viewing credits and quitting. When a host is present, closing the settings window leaves the shortcuts available.
 
 On Linux, use a StatusNotifier or AppIndicator host. An XEmbed-only tray cannot show this icon. Start the app after the desktop panel is ready. Without a compatible host at startup, keep the panel minimized.
 
@@ -34,7 +40,9 @@ On Linux, use a StatusNotifier or AppIndicator host. An XEmbed-only tray cannot 
 
 ## Local data
 
-Only color, size and effect area are saved in `settings.json`. Delete this file after quitting to restore the defaults.
+The panel saves preferences and shortcut assignments in `settings.json`. A lock file and a temporary request file in the same folder coordinate launches. To reset the app, switch off **Launch at login**, quit, then delete `settings.json`.
+
+Login entries live in `$XDG_CONFIG_HOME/autostart/io.lookthehand.desktop` (usually under `~/.config`), the Windows user Run registry key under `LookTheHand`, or `~/Library/LaunchAgents/io.lookthehand.app.plist`. Disable login launch before moving or uninstalling a portable copy.
 
 | System | Preferences |
 | --- | --- |
