@@ -1,0 +1,45 @@
+[package]
+name = "look-the-hand"
+version = "0.1.0"
+edition = "2024"
+description = "A click-through presentation pointer with a cartoon glove, click effects and global shortcuts"
+license = "MIT"
+repository = "https://github.com/n1rocket/look-the-hand"
+readme = "README.md"
+
+[dependencies]
+anyhow = "1"
+global-hotkey = "0.11"
+resvg = { version = "0.45.1", default-features = false }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2", "system-tray"] }
+directories = "6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ctrlc = { version = "3.4", features = ["termination"] }
+dbus = { version = "0.9", features = ["vendored"] }
+tempfile = "3"
+wayland-client = "0.31"
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+x11rb = { version = "0.13", features = ["shape", "randr", "xinput"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSGeometry", "NSString"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWindow", "NSPanel", "NSImage", "NSImageView", "NSColor", "NSEvent", "NSScreen", "NSView", "NSResponder", "NSControl", "NSCell", "NSGraphics"] }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = true

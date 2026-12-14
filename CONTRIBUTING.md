@@ -1,0 +1,43 @@
+# Contributing to Look the Hand
+
+Bug reports, platform testing, translations and code changes are welcome. While this repository is private, contributors need access from the owner. Please keep private builds and screenshots within the project.
+
+## Report a problem
+
+[Open an issue](https://github.com/n1rocket/look-the-hand/issues/new/choose) with your app version, OS, desktop environment, display scale and steps to reproduce. On Linux include X11 or Wayland and the compositor version. State whether the panel preview, overlay and tray work independently. Crop screenshots to remove private information. For sensitive reports see [SECURITY.md](SECURITY.md).
+
+## Make a change
+
+1. Read the [build requirements](docs/install.md#build-prerequisites). Clone your fork or your authorized checkout. Create a short-lived branch from `main`.
+2. Keep the patch focused. Preserve click-through behavior and the immediate hide shortcut. Add a regression test when changing interaction or animation behavior.
+3. Run the checks below. Update the guide and screenshots for visible changes.
+4. Open a pull request against `main`. Describe the user-visible result, the platforms you exercised and any remaining gaps. Contributions are licensed under the [MIT License](LICENSE).
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --locked --release
+```
+
+On Ubuntu, install `xvfb xcompmgr xdotool x11-utils x11-apps dbus-x11 python3-dbus python3-gi python3-xlib` and run `bash tests/smoke-x11.sh`. The test creates a separate display and session bus, verifies pointer pass-through, exercises both clicks, checks pinning and cancellation, and closes and reopens the panel using a test tray host.
+
+For manual testing, try all four screen corners, a second monitor, dragging, a context menu, rapid repeated taps and quitting with the panel hidden. Verify the app beneath the glove keeps focus. Check both tracking and paused modes after using the attention shortcut.
+
+## Source map
+
+| Location | Responsibility |
+| --- | --- |
+| [ui/panel.slint](ui/panel.slint) | Panel, preview controls, credits and tray menu |
+| [src/main.rs](src/main.rs) | Event loop, callbacks and native overlay lifecycle |
+| [src/model.rs](src/model.rs) | Preferences, mode transitions, timing and screen edges |
+| [src/art.rs](src/art.rs) | Glove rendering, rings, brackets and tap motion |
+| [src/platform](src/platform) | X11, KWin, Wayland layer-shell, Win32 and AppKit backends |
+| [assets](assets) | SVG artwork, platform icons, typeface and notices |
+
+## Releases for maintainers
+
+1. Update the version in `Cargo.toml`, refresh `Cargo.lock`, update the release links, badge and [changelog](CHANGELOG.md). Check third-party notices when dependencies change.
+2. Review the [Desktop workflow](.github/workflows/desktop.yml) for the exact commit. All three native jobs must pass. Linux runs the isolated smoke test. macOS validates both architectures and the ad hoc signature.
+3. Download all three artifacts into an empty directory with `gh run download RUN_ID --dir packages`. Inspect the archives, run available target builds and generate `SHA256SUMS` from the archive basenames.
+4. Create an annotated tag such as `v0.1.0` on the tested commit. Publish the release from that tag with the three archives, checksum file, installation notes and signing status. Verify the downloads. The workflow itself only builds artifacts and has read-only repository access.

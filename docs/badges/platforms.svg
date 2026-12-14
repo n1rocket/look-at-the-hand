@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="24" role="img" aria-label="desktop Linux · Windows · macOS">
+  <rect width="240" height="24" rx="6" fill="#222940"/>
+  <path d="M65 0h169q6 0 6 6v12q0 6-6 6H65Z" fill="#a8caff"/>
+  <g font-family="DejaVu Sans,Verdana,sans-serif" font-size="12" text-anchor="middle">
+    <text x="32.5" y="16" fill="white">desktop</text>
+    <text x="152.5" y="16" font-weight="bold" fill="#141b36">Linux · Windows · macOS</text>
+  </g>
+</svg>
