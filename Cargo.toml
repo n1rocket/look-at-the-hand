@@ -10,7 +10,7 @@ readme = "README.md"
 [dependencies]
 anyhow = "1"
 global-hotkey = "0.11"
-resvg = { version = "0.45.1", default-features = false }
+resvg = { version = "0.49.0", default-features = false }
 slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2", "system-tray"] }
 directories = "6"
 sys-locale = "0.3"
