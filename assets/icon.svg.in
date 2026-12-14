@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Generated from icon.svg.in and hand.svg by examples/icons.rs. -->
+  <defs>
+    <!-- pointer definitions -->
+    <linearGradient id="sun" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffeb96"/>
+      <stop offset=".48" stop-color="#ffda59"/>
+      <stop offset="1" stop-color="#ffb332"/>
+    </linearGradient>
+    <path id="bar" d="M173 52H229Q246 52 246 66T230 80H173Z"/>
+    <g id="outline">
+      <use href="#bar"/><use href="#palm"/><use href="#cuff"/>
+    </g>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="60" fill="url(#sun)" stroke="#1b2037" stroke-width="8"/>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="none" stroke="#fff9d8" stroke-opacity=".67" stroke-width="5"/>
+  <g stroke="#1b2037" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(53 72) rotate(34) scale(.90) translate(-7 -53)" stroke-width="6.8">
+      <use href="#outline" transform="translate(0 6)" opacity=".23" fill="#b24815" stroke="#b24815" stroke-width="13"/>
+      <use href="#outline" fill="#fffdf7" stroke="#fffdf7" stroke-width="13"/>
+      <use href="#bar" fill="url(#stick)"/>
+      <path d="M189 55H207Q200 67 207 77H190Z" fill="#222640" stroke="none" opacity=".27"/>
+      <path d="M209 60H225" stroke="#fff" opacity=".72" stroke-width="4"/>
+      <use href="#hand"/>
+    </g>
+    <path d="M42 59L29 49M67 45L66 30M39 94L26 99" stroke-width="9.5"/>
+    <path d="M183 39Q185 54 197 56Q185 59 183 73Q180 59 168 56Q180 54 183 39Z" stroke-width="4" fill="#fffdf3"/>
+    <path d="M75 183Q77 194 86 196Q77 198 75 209Q73 198 64 196Q73 194 75 183Z" stroke-width="4" fill="#fffdf3"/>
+  </g>
+</svg>

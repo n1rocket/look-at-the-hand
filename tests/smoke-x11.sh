@@ -76,6 +76,7 @@ xdotool key ctrl+alt+j key ctrl+alt+k
 expect_state IsUnMapped
 # Closing only the panel leaves a working tray, even with no visible windows.
 panel=$(xdotool search --onlyvisible --name '^Look the Hand$' | head -1)
+xprop -id "$panel" WM_CLASS | grep -q '"io.lookthehand"'
 /usr/bin/python3 tests/tray-host.py close "$panel"
 sleep .35
 if xdotool search --onlyvisible --name '^Look the Hand$'; then exit 1; fi

@@ -231,6 +231,8 @@ fn main() -> Result<()> {
         }
     }
     let panel = Panel::new()?;
+    #[cfg(target_os = "linux")]
+    slint::set_xdg_app_id("io.lookthehand")?;
     panel.set_version(env!("CARGO_PKG_VERSION").into());
     panel.on_exit_app(quit);
     let tray = create_tray(&panel).unwrap_or_else(|e| {

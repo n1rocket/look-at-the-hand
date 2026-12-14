@@ -13,6 +13,7 @@ if [[ ! -s "$binary" ]]; then
 fi
 install -Dm755 "$binary" "$dest"
 install -Dm644 assets/icon.svg "$icon"
+touch "$data/icons/hicolor"
 for notice in LICENSE assets/Inter-LICENSE.txt assets/Slint-LICENSE.md; do
     install -Dm644 "$notice" "$data/look-the-hand/$(basename "$notice")"
 done
@@ -30,7 +31,7 @@ Exec="$dest"
 Icon=look-the-hand
 Terminal=false
 Categories=Utility;Accessibility;
-StartupWMClass=look-the-hand
+StartupWMClass=io.lookthehand
 DESKTOP
 chmod 644 "$entry"
 printf 'Installed %s\n' "$dest"

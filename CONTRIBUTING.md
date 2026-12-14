@@ -8,10 +8,10 @@ Bug reports, platform testing, translations and code changes are welcome. While 
 
 ## Make a change
 
-1. Read the [build requirements](docs/install.md#build-prerequisites). Clone your fork or your authorized checkout. Create a short-lived branch from `main`.
+1. Read the [build requirements](docs/install.md#build-prerequisites). Clone your fork or your authorized checkout. Create a short-lived branch from `master`.
 2. Keep the patch focused. Preserve click-through behavior and the immediate hide shortcut. Add a regression test when changing interaction or animation behavior.
 3. Run the checks below. Update the guide and screenshots for visible changes.
-4. Open a pull request against `main`. Describe the user-visible result, the platforms you exercised and any remaining gaps. Contributions are licensed under the [MIT License](LICENSE).
+4. Open a pull request against `master`. Describe the user-visible result, the platforms you exercised and any remaining gaps. Contributions are licensed under the [MIT License](LICENSE).
 
 ```sh
 cargo fmt --all -- --check
@@ -34,6 +34,10 @@ For manual testing, try all four screen corners, a second monitor, dragging, a c
 | [src/art.rs](src/art.rs) | Glove rendering, rings, brackets and tap motion |
 | [src/platform](src/platform) | X11, KWin, Wayland layer-shell, Win32 and AppKit backends |
 | [assets](assets) | SVG artwork, platform icons, typeface and notices |
+
+## Icon artwork
+
+The pointer and app icon share the glove in [hand.svg](assets/hand.svg). Edit the icon background, tilt and shorter stick in [icon.svg.in](assets/icon.svg.in). Run `cargo run --locked --release --example icons` from the repository root and commit the regenerated SVG, macOS PNG and Windows ICO together. Check the result at 16, 24 and 32 pixels on both light and dark backgrounds.
 
 ## Releases for maintainers
 
