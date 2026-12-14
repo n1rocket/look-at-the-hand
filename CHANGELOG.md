@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1](https://github.com/n1rocket/look-the-hand/releases/tag/v0.1.1) · 2026-12-14
+
+- The new app icon shares the pointer's glove and stays legible at tray sizes.
+- The Linux window now identifies itself with the same ID as the desktop launcher.
+- The default branch is now `master`. Desktop builds check the generated icons against the source artwork.
+
 ## [0.1.0](https://github.com/n1rocket/look-the-hand/releases/tag/v0.1.0) · 2026-12-14
 
 First desktop release for Linux x86-64, Windows x64 and macOS on Intel and Apple silicon.

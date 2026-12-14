@@ -38,6 +38,8 @@ Get-Content .\SHA256SUMS
 
 Select **Extract All** and open `look-the-hand.exe` for portable use. To install for your account, open PowerShell in the extracted folder, review the script and run `.\scripts\install-windows.ps1`. This copies the program to `%LOCALAPPDATA%\Programs\Look the Hand` and creates a Start menu shortcut.
 
+If Windows reports a missing `VCRUNTIME140.dll`, install the [Microsoft Visual C++ v14 Redistributable for x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
+
 The program is unsigned. If local policy blocks the script, use the portable executable when permitted or build from source. To uninstall, delete the installed folder and the **Look the Hand** shortcut under `shell:Programs`. For the portable version, remove the extracted folder.
 
 ## macOS

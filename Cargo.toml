@@ -1,6 +1,6 @@
 [package]
 name = "look-the-hand"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "A click-through presentation pointer with a cartoon glove, click effects and global shortcuts"
 license = "MIT"

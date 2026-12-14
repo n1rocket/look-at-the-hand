@@ -57,7 +57,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path dist/bundle/assets, dist/bundle/scripts -Force
           Copy-Item -Path target/release/look-the-hand.exe, LICENSE, README.md, docs -Destination dist/bundle -Recurse
-          Copy-Item -Path assets/Inter-LICENSE.txt, assets/Slint-LICENSE.md -Destination dist/bundle/assets
+          Copy-Item -Path assets/icon.svg, assets/Inter-LICENSE.txt, assets/Slint-LICENSE.md -Destination dist/bundle/assets
           Copy-Item -Path scripts/install-windows.ps1 -Destination dist/bundle/scripts
           python scripts/notices.py > dist/bundle/THIRD-PARTY.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

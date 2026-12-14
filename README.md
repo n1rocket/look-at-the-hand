@@ -6,7 +6,7 @@
 Point at a chart, distinguish left and right clicks, or give one spot six quick taps.</p>
 
 <p align="center">
-  <a href="https://github.com/n1rocket/look-the-hand/releases/tag/v0.1.0"><img src="docs/badges/version.svg" alt="Release 0.1.0"></a>
+  <a href="https://github.com/n1rocket/look-the-hand/releases/tag/v0.1.1"><img src="docs/badges/version.svg" alt="Release 0.1.1"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="MIT license"></a>
   <a href="https://github.com/n1rocket/look-the-hand/actions/workflows/desktop.yml"><img src="docs/badges/platforms.svg" alt="Linux, Windows and macOS builds"></a>
   <a href="Cargo.toml"><img src="docs/badges/rust.svg" alt="Rust 2024 edition"></a>
@@ -32,9 +32,9 @@ Download the archive for your system from [**Releases**](https://github.com/n1ro
 
 | Platform | Download | Install |
 | --- | --- | --- |
-| Linux x86-64 | [tar.gz](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.0/look-the-hand-linux-x86_64.tar.gz) | Extract the archive, open the `look-the-hand` folder and run `bash scripts/install-linux.sh`. |
-| Windows x64 | [ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.0/look-the-hand-windows-x86_64.zip) | Extract all files and open `look-the-hand.exe`. The optional PowerShell installer adds a Start menu shortcut. |
-| macOS, Apple silicon and Intel | [Universal ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.0/look-the-hand-macos-universal.zip) | Unzip and drag **Look the Hand.app** into Applications. |
+| Linux x86-64 | [tar.gz](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.1/look-the-hand-linux-x86_64.tar.gz) | Extract the archive, open the `look-the-hand` folder and run `bash scripts/install-linux.sh`. |
+| Windows x64 | [ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.1/look-the-hand-windows-x86_64.zip) | Extract all files and open `look-the-hand.exe`. The optional PowerShell installer adds a Start menu shortcut. |
+| macOS, Apple silicon and Intel | [Universal ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.1.1/look-the-hand-macos-universal.zip) | Unzip and drag **Look the Hand.app** into Applications. |
 
 **Before downloading** · The Windows executable is unsigned. The Mac app is ad hoc signed and has no Apple notarization. Some systems may block these downloads. You can also [build from source](#build-from-source).
 
@@ -42,7 +42,7 @@ Download the archive for your system from [**Releases**](https://github.com/n1ro
 
 ## Keyboard shortcuts
 
-The app starts paused. Try the three play buttons below the yellow preview, then switch to your presentation and use a shortcut. The interface in 0.1.0 is in Spanish.
+The app starts paused. Try the three play buttons below the yellow preview, then switch to your presentation and use a shortcut. The interface in 0.1.1 is in Spanish.
 
 | Action | Linux and Windows | macOS |
 | --- | --- | --- |
