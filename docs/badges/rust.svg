@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="87" height="24" role="img" aria-label="Rust 2024">
+  <rect width="87" height="24" rx="6" fill="#222940"/>
+  <path d="M42 0h39q6 0 6 6v12q0 6-6 6H42Z" fill="#ff9679"/>
+  <g font-family="DejaVu Sans,Verdana,sans-serif" font-size="12" text-anchor="middle">
+    <text x="21.0" y="16" fill="white">Rust</text>
+    <text x="64.5" y="16" font-weight="bold" fill="#141b36">2024</text>
+  </g>
+</svg>

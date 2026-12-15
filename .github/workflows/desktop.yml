@@ -1,0 +1,95 @@
+name: Desktop
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_TERM_COLOR: always
+
+jobs:
+  desktop:
+    name: Test and package on ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Linux build and test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libfontconfig1-dev pkg-config \
+            libxkbcommon-x11-0 libxrandr2 libxcursor1 libxi6 libxinerama1 xvfb xcompmgr \
+            rpm libarchive-tools zstd xdotool x11-utils x11-apps dbus-x11 python3-dbus python3-gi python3-xlib
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe") -and !(Get-Command makensis.exe -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed' }
+          }
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: desktop-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            desktop-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}-
+            desktop-${{ runner.os }}-${{ runner.arch }}-
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --release --all-targets -- -D warnings
+      - run: cargo test --locked --release
+      - name: Verify the platform icons match the pointer artwork
+        if: runner.os == 'Linux'
+        run: |
+          cargo run --locked --release --example icons
+          git diff --exit-code -- assets/icon.svg assets/icon-1024.png assets/icon.ico
+      - name: Build native executable
+        run: cargo build --locked --release
+      - name: Check X11 and D-Bus tray, then package Linux
+        if: runner.os == 'Linux'
+        run: |
+          python3 tests/translations.py
+          timeout 90 bash tests/smoke-x11.sh
+          bash scripts/package-linux.sh
+      - name: Package portable Windows app and installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/package-windows.ps1
+          ./tests/windows.ps1
+      - name: Build, sign and verify the universal Mac bundle
+        if: runner.os == 'macOS'
+        run: bash scripts/package-macos.sh --reuse-native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: look-at-the-hand-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            dist/look-at-the-hand-linux-x86_64.tar.gz
+            dist/look-at-the-hand-linux-amd64.deb
+            dist/look-at-the-hand-linux-x86_64.rpm
+            dist/look-at-the-hand-*-x86_64.pkg.tar.zst
+            dist/look-at-the-hand-windows-x86_64.zip
+            dist/look-at-the-hand-windows-setup-x86_64.exe
+            dist/look-at-the-hand-macos-universal.zip
+            dist/look-at-the-hand-macos-universal.pkg
+            dist/look-at-the-hand-macos-universal.dmg

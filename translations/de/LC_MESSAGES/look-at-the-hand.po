@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: look-at-the-hand 0.2.1\n"
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "Show panel"
+msgstr "Fenster anzeigen"
+
+msgid "Disable hand"
+msgstr "Hand ausblenden"
+
+msgid "Enable hand"
+msgstr "Hand aktivieren"
+
+msgid "Draw attention"
+msgstr "Hervorheben"
+
+msgid "Hide"
+msgstr "Ausblenden"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "About"
+msgstr "Über"
+
+msgid "Quit"
+msgstr "Beenden"
+
+msgid "Selected"
+msgstr "Ausgewählt"
+
+msgid "On"
+msgstr "An"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Toggle hand"
+msgstr "Hand ein- oder ausschalten"
+
+msgid "Left click"
+msgstr "Linksklick"
+
+msgid "Right click"
+msgstr "Rechtsklick"
+
+msgid "Attention"
+msgstr "Hervorheben"
+
+msgid "Red"
+msgstr "Rot"
+
+msgid "Green"
+msgstr "Grün"
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Use Plasma 6 on Wayland or an X11 session for the desktop overlay."
+msgstr "Für die Anzeige auf dem Desktop brauchst du Plasma 6 unter Wayland oder eine X11-Sitzung."
+
+msgid "Cannot connect to the desktop. Check your session and try again."
+msgstr "Keine Verbindung zum Desktop. Prüfe die Sitzung und versuche es erneut."
+
+msgid "Click effects are unavailable in this KWin session."
+msgstr "In dieser KWin-Sitzung sind keine Klickeffekte verfügbar."
+
+msgid "Shortcut unavailable"
+msgstr "Tastenkürzel nicht verfügbar"
+
+msgid "Check the permissions for your settings file."
+msgstr "Prüfe die Zugriffsrechte der Einstellungsdatei."
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Pointing"
+msgstr "Zeigt"
+
+msgid "Disable"
+msgstr "Deaktivieren"
+
+msgid "Effects"
+msgstr "Effekte"
+
+msgid "Reconnect to desktop"
+msgstr "Erneut mit Desktop verbinden"
+
+msgid "Retry"
+msgstr "Erneut versuchen"
+
+msgid "Stick color"
+msgstr "Stabfarbe"
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Large"
+msgstr "Groß"
+
+msgid "Effect area"
+msgstr "Effektbereich"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Wide area"
+msgstr "Großflächig"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Shortcuts"
+msgstr "Tastenkürzel"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "System"
+msgstr "System"
+
+msgid "Theme"
+msgstr "Design"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Reduce motion"
+msgstr "Bewegung reduzieren"
+
+msgid "Startup"
+msgstr "Start"
+
+msgid "Launch at login"
+msgstr "Bei Anmeldung öffnen"
+
+msgid "Start in the tray"
+msgstr "Im Infobereich starten"
+
+msgid "Cannot change login settings."
+msgstr "Autostart konnte nicht geändert werden."
+
+msgid "Without a tray, the panel opens on startup."
+msgstr "Ohne Infobereich öffnet sich beim Start das Fenster."
+
+msgid "Choose a shortcut to edit it."
+msgstr "Wähle ein Tastenkürzel zum Bearbeiten."
+
+msgid "Changing a shortcut pauses the hand."
+msgstr "Wenn du ein Tastenkürzel änderst, pausiert die Hand."
+
+msgid "Reset shortcuts"
+msgstr "Tastenkürzel zurücksetzen"
+
+msgid "Each action needs a different shortcut."
+msgstr "Jede Aktion braucht ein eigenes Tastenkürzel."
+
+msgid "Save shortcut"
+msgstr "Tastenkürzel speichern"
+
+msgid "The app stays in the tray when you close the panel."
+msgstr "Nach dem Schließen bleibt die App im Infobereich."
+
+msgid "Closing the panel quits the app."
+msgstr "Beim Schließen des Fensters wird die App beendet."
+
+msgid "Checking GitHub…"
+msgstr "GitHub wird abgefragt…"
+
+msgid "New version"
+msgstr "Neue Version"
+
+msgid "You’re up to date."
+msgstr "Du hast die aktuelle Version."
+
+msgid "Could not verify the version. Open Releases in your browser."
+msgstr "Prüfung fehlgeschlagen. Öffne die Versionen im Browser."
+
+msgid "Checks GitHub only when you ask."
+msgstr "GitHub wird nur auf Anfrage kontaktiert."
+
+msgid "Check for updates"
+msgstr "Nach Updates suchen"
+
+msgid "Open Releases"
+msgstr "Versionen anzeigen"

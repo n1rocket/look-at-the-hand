@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="138" viewBox="0 0 360 138">
+  <defs id="pointer">
+    <linearGradient id="stick" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ff9679"/><stop offset=".37" stop-color="#ff553b"/>
+      <stop offset=".67" stop-color="#ff553b"/><stop offset="1" stop-color="#cf3229"/>
+    </linearGradient>
+    <linearGradient id="glove" x1=".3" y1=".15" x2=".6" y2="1">
+      <stop stop-color="#fff"/><stop offset=".65" stop-color="#fffdfa"/><stop offset="1" stop-color="#dddff3"/>
+    </linearGradient>
+    <path id="palm" d="M177 39 C158 36 151 22 125 21 C106 20 95 26 78 30 C61 34 39 30 23 34 C12 36 6 43 7 53 C8 64 18 68 33 67 L72 66 C61 73 60 93 73 98 C77 109 88 115 102 111 C111 120 126 116 132 110 C147 112 157 102 171 99 Z"/>
+    <path id="cuff" d="M168 24C179 19 194 24 193 35C190 52 187 81 192 99C196 114 177 120 166 113C151 104 152 33 168 24Z"/>
+    <g id="hand">
+      <use href="#palm" fill="url(#glove)"/>
+      <path d="M10 55Q13 63 30 62L81 58Q114 57 133 76Q147 86 166 77L166 96Q144 105 132 107Q119 116 103 107Q83 113 74 94Q63 76 81 64L32 65Q14 66 10 55" stroke="none" fill="#c5cee6"/>
+      <path d="M129 75C119 57 96 53 81 58C69 62 62 77 69 92C73 103 90 104 96 90C100 82 100 74 95 69" fill="url(#glove)"/>
+      <path d="M97 84C92 98 97 108 106 112C120 118 132 106 128 90" fill="url(#glove)"/>
+      <path d="M128 94C129 106 135 111 145 106C155 101 154 92 152 83" fill="url(#glove)"/>
+      <path d="M146 67C139 55 126 44 110 43C98 42 85 48 81 59C78 68 84 78 95 79C105 81 114 75 119 71C126 82 135 87 146 86" stroke="none" fill="#c5cee6"/>
+      <path d="M146 60C136 44 116 38 102 42C89 45 80 55 83 65C87 78 105 78 119 65C124 74 130 80 141 80" fill="url(#glove)"/>
+      <path d="M116 61L120 67M32 44Q23 44 21 51M151 44L145 39" stroke-width="4" fill="none"/>
+      <use href="#cuff" fill="url(#glove)"/>
+      <path d="M162 90Q167 107 188 99Q193 110 180 112Q165 115 162 90" stroke="none" fill="#c5cee6"/>
+      <path d="M172 42Q168 57 169 73" fill="none" stroke="#ced5e9" stroke-width="4.3"/>
+    </g>
+  </defs>
+  <defs>
+    <path id="bar" d="M173 52 334 52Q351 52 351 66T335 80L173 80Z"/>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round" stroke="#1b2037" stroke-width="5.4">
+    <g fill="#fffdf7" stroke="#fffdf7" stroke-width="11">
+      <use href="#bar"/><use href="#palm"/><use href="#cuff"/>
+    </g>
+    <use href="#bar" fill="url(#stick)"/>
+    <path d="M189 55H207Q200 67 207 77H190Z" fill="#222640" stroke="none" opacity=".27"/>
+    <path d="M214 59H312M322 59H330" stroke="#fff" opacity=".72" stroke-width="3.7"/>
+    <path d="M327 53Q321 66 327 79" fill="none" stroke-width="4"/>
+    <use href="#hand"/>
+  </g>
+</svg>

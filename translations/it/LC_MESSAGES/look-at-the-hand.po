@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: look-at-the-hand 0.2.1\n"
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Active"
+msgstr "Attiva"
+
+msgid "Paused"
+msgstr "In pausa"
+
+msgid "Show panel"
+msgstr "Mostra pannello"
+
+msgid "Disable hand"
+msgstr "Disattiva mano"
+
+msgid "Enable hand"
+msgstr "Attiva mano"
+
+msgid "Draw attention"
+msgstr "Richiama l’attenzione"
+
+msgid "Hide"
+msgstr "Nascondi"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgid "About"
+msgstr "Info"
+
+msgid "Quit"
+msgstr "Esci"
+
+msgid "Selected"
+msgstr "Selezionato"
+
+msgid "On"
+msgstr "Sì"
+
+msgid "Off"
+msgstr "No"
+
+msgid "Toggle hand"
+msgstr "Attiva o disattiva la mano"
+
+msgid "Left click"
+msgstr "Clic sinistro"
+
+msgid "Right click"
+msgstr "Clic destro"
+
+msgid "Attention"
+msgstr "Attenzione"
+
+msgid "Red"
+msgstr "Rosso"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Blue"
+msgstr "Blu"
+
+msgid "Use Plasma 6 on Wayland or an X11 session for the desktop overlay."
+msgstr "Per mostrare la mano sul desktop usa Plasma 6 su Wayland o una sessione X11."
+
+msgid "Cannot connect to the desktop. Check your session and try again."
+msgstr "Connessione al desktop non riuscita. Controlla la sessione e riprova."
+
+msgid "Click effects are unavailable in this KWin session."
+msgstr "Gli effetti di clic non sono disponibili in questa sessione KWin."
+
+msgid "Shortcut unavailable"
+msgstr "Scorciatoia non disponibile"
+
+msgid "Check the permissions for your settings file."
+msgstr "Controlla i permessi del file delle impostazioni."
+
+msgid "Preview"
+msgstr "Anteprima"
+
+msgid "Pointing"
+msgstr "Indicazione"
+
+msgid "Disable"
+msgstr "Disattiva"
+
+msgid "Effects"
+msgstr "Effetti"
+
+msgid "Reconnect to desktop"
+msgstr "Riconnetti al desktop"
+
+msgid "Retry"
+msgstr "Riprova"
+
+msgid "Stick color"
+msgstr "Colore della bacchetta"
+
+msgid "Size"
+msgstr "Dimensione"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Large"
+msgstr "Grande"
+
+msgid "Effect area"
+msgstr "Area dell’effetto"
+
+msgid "Point"
+msgstr "Punto"
+
+msgid "Wide area"
+msgstr "Area ampia"
+
+msgid "Back"
+msgstr "Indietro"
+
+msgid "Shortcuts"
+msgstr "Scorciatoie"
+
+msgid "Language"
+msgstr "Lingua"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Light"
+msgstr "Chiaro"
+
+msgid "Dark"
+msgstr "Scuro"
+
+msgid "Reduce motion"
+msgstr "Riduci movimento"
+
+msgid "Startup"
+msgstr "Avvio"
+
+msgid "Launch at login"
+msgstr "Apri all’accesso"
+
+msgid "Start in the tray"
+msgstr "Avvia nell’area di notifica"
+
+msgid "Cannot change login settings."
+msgstr "Impossibile modificare l’avvio automatico."
+
+msgid "Without a tray, the panel opens on startup."
+msgstr "Senza area di notifica, il pannello si apre all’avvio."
+
+msgid "Choose a shortcut to edit it."
+msgstr "Scegli una scorciatoia da modificare."
+
+msgid "Changing a shortcut pauses the hand."
+msgstr "La modifica di una scorciatoia mette in pausa la mano."
+
+msgid "Reset shortcuts"
+msgstr "Ripristina scorciatoie"
+
+msgid "Each action needs a different shortcut."
+msgstr "Ogni azione richiede una scorciatoia diversa."
+
+msgid "Save shortcut"
+msgstr "Salva scorciatoia"
+
+msgid "The app stays in the tray when you close the panel."
+msgstr "Quando chiudi il pannello l’app resta nell’area di notifica."
+
+msgid "Closing the panel quits the app."
+msgstr "La chiusura del pannello termina l’app."
+
+msgid "Checking GitHub…"
+msgstr "Controllo su GitHub…"
+
+msgid "New version"
+msgstr "Nuova versione"
+
+msgid "You’re up to date."
+msgstr "La versione è aggiornata."
+
+msgid "Could not verify the version. Open Releases in your browser."
+msgstr "Verifica non riuscita. Apri le versioni nel browser."
+
+msgid "Checks GitHub only when you ask."
+msgstr "GitHub viene contattato solo su richiesta."
+
+msgid "Check for updates"
+msgstr "Controlla aggiornamenti"
+
+msgid "Open Releases"
+msgstr "Vedi versioni"

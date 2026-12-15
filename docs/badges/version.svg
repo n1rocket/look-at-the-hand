@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="115" height="24" role="img" aria-label="release v0.2.1">
+  <rect width="115" height="24" rx="6" fill="#222940"/>
+  <path d="M61 0h48q6 0 6 6v12q0 6-6 6H61Z" fill="#ffda59"/>
+  <g font-family="DejaVu Sans,Verdana,sans-serif" font-size="12" text-anchor="middle">
+    <text x="30.5" y="16" fill="white">release</text>
+    <text x="88.0" y="16" font-weight="bold" fill="#141b36">v0.2.1</text>
+  </g>
+</svg>
