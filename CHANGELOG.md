@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## [0.2.2](https://github.com/n1rocket/look-at-the-hand/releases/tag/v0.2.2) · 2026-12-16
 
-- Add a Windows x64 MSIX preview and a separate build for Microsoft Store submission. Packaged apps use a Windows startup task and installation-specific update guidance.
-- Link the MSVC runtime statically. Add installation checks for the test package and separate signing steps for the app, uninstaller and Setup.
+- Support local MSIX testing on Windows x64 and a separate build for Microsoft Store submission. Packaged apps use a Windows startup task and installation-specific update guidance.
+- Include the Visual C++ runtime in both Windows downloads. Add installation checks for the test package and separate signing steps for the app, uninstaller and Setup.
+- Test all three platforms on GitHub-hosted runners for pull requests and version tags. Keep test packages and certificates out of downloads.
 - Add manual workflows for SignPath and Apple Developer ID, a privacy statement and Store listings in six languages.
 
 ## [0.2.1](https://github.com/n1rocket/look-at-the-hand/releases/tag/v0.2.1) · 2026-12-16

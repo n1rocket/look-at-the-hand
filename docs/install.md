@@ -25,7 +25,7 @@ sudo apt install ./look-at-the-hand-linux-amd64.deb
 # Fedora
 sudo dnf install ./look-at-the-hand-linux-x86_64.rpm
 # Arch / CachyOS
-sudo pacman -U ./look-at-the-hand-0.2.1-1-x86_64.pkg.tar.zst
+sudo pacman -U ./look-at-the-hand-0.2.2-1-x86_64.pkg.tar.zst
 ```
 
 Open **Look at the Hand** from the launcher. Uninstall with the same package manager using `sudo apt remove look-at-the-hand`, `sudo dnf remove look-at-the-hand` or `sudo pacman -R look-at-the-hand`. When switching from the older per-user installer, remove its files first using the commands below so that the old launcher cannot shadow the new version.
@@ -55,7 +55,7 @@ rmdir "$data/look-at-the-hand" 2>/dev/null || true
 
 ## Windows
 
-For private testing of a packaged Windows build, follow the [MSIX guide](windows-store.md). The preview, Store submission and Setup EXE have separate installation instructions. The downloads below refer to the current release.
+Choose the Setup EXE or the portable ZIP. Both include the Visual C++ runtime and neither requires installing a certificate. Developers can [build an MSIX locally](windows-store.md#build-locally) for isolated testing.
 
 In PowerShell, compare the hash with the Windows line in `SHA256SUMS`.
 

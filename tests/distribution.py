@@ -1,4 +1,8 @@
 """Check cross-platform packaging contracts without credentials or network access."""
+import json
+import os
+import re
+import subprocess
 from pathlib import Path
 import struct
 import xml.etree.ElementTree as ET
@@ -34,3 +38,29 @@ for stage, files in [('components', ['look-at-the-hand.exe', 'Uninstall.exe']),
     assert [file.attrib['path'] for file in executables] == files
     assert all(f.find('{*}authenticode-sign') is not None for f in executables)
 print(f'Validated desktop identity, startup task, {len(langs)} Store locales and signing inputs.')
+
+# Stop a release tag with stale instructions before publishing any downloads.
+if os.environ.get('GITHUB_REF_TYPE') == 'tag':
+    metadata = subprocess.check_output(
+        ['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1']
+    )
+    package = json.loads(metadata)['packages'][0]
+    version = package['version']
+    tag = f'v{version}'
+    assert os.environ['GITHUB_REF_NAME'] == tag, f'Expected release tag {tag}'
+    assert tag in Path('docs/badges/version.svg').read_text(encoding='utf-8')
+    expected = {
+        'SHA256SUMS',
+        f'look-at-the-hand-{version}-1-x86_64.pkg.tar.zst',
+        'look-at-the-hand-linux-amd64.deb',
+        'look-at-the-hand-linux-x86_64.rpm',
+        'look-at-the-hand-linux-x86_64.tar.gz',
+        'look-at-the-hand-windows-setup-x86_64.exe',
+        'look-at-the-hand-windows-x86_64.zip',
+        *(f'look-at-the-hand-macos-universal.{ext}' for ext in ('pkg', 'dmg', 'zip')),
+    }
+    prefix = f"{package['repository']}/releases/download/{tag}/"
+    for doc in ('README.md', f'docs/release-{version}.md'):
+        links = re.findall(r'https://[^)\s"]+/releases/download/[^)\s"]+', Path(doc).read_text(encoding='utf-8'))
+        assert set(links) == {prefix + name for name in expected}, f'Check download links in {doc}'
+    print(f'Validated {tag} and the {len(expected)} release downloads.')

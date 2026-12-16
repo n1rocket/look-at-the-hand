@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Prepare a private artifact from master without publishing it
+        description: Build from master without creating a release
         type: choice
         required: true
         options:
