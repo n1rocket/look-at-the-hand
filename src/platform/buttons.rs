@@ -37,7 +37,7 @@ impl Package {
             dir.path().join("metadata.json"),
             serde_json::to_vec(&serde_json::json!({
                 "KPackageStructure": "KWin/Effect",
-                "KPlugin": { "Id": id, "Name": "Look the Hand", "License": "MIT",
+                "KPlugin": { "Id": id, "Name": "Look at the Hand", "License": "MIT",
                     "Version": env!("CARGO_PKG_VERSION"), "EnabledByDefault": false },
                 "X-Plasma-API": "javascript"
             }))?,

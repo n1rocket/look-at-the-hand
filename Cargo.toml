@@ -1,10 +1,10 @@
 [package]
-name = "look-the-hand"
-version = "0.2.0"
+name = "look-at-the-hand"
+version = "0.2.1"
 edition = "2024"
 description = "A click-through presentation pointer with a cartoon glove, click effects and global shortcuts"
 license = "MIT"
-repository = "https://github.com/n1rocket/look-the-hand"
+repository = "https://github.com/n1rocket/look-at-the-hand"
 readme = "README.md"
 
 [dependencies]

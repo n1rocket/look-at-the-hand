@@ -6,4 +6,4 @@ The original glove, stick, icon, effect artwork, source code and documentation a
 - [Inter](https://rsms.me/inter/) is bundled as a variable font. See the [Inter copyright and license file](../assets/Inter-LICENSE.txt).
 - [resvg](https://github.com/linebender/resvg) and tiny-skia render the transparent glove and effects. [global-hotkey](https://github.com/tauri-apps/global-hotkey) handles shortcuts on X11, Windows and macOS.
 
-The locked dependency graph is in [Cargo.lock](https://github.com/n1rocket/look-the-hand/blob/v0.2.0/Cargo.lock). Release packages include `THIRD-PARTY.txt` with dependency metadata and notices generated from the crates used by the build. Each dependency keeps its own license.
+The locked dependency graph is in [Cargo.lock](https://github.com/n1rocket/look-at-the-hand/blob/master/Cargo.lock). Release packages include `THIRD-PARTY.txt` with dependency metadata and notices generated from the crates used by the build. Each dependency keeps its own license.

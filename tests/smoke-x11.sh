@@ -7,7 +7,7 @@ fi
 export LC_ALL=C
 unset WAYLAND_DISPLAY
 export XDG_SESSION_TYPE=x11
-binary="${1:-target/release/look-the-hand}"
+binary="${1:-target/release/look-at-the-hand}"
 workdir=$(mktemp -d)
 export XDG_CONFIG_HOME="$workdir/config"
 export XDG_RUNTIME_DIR="$workdir/runtime"
@@ -40,7 +40,7 @@ done
 "$binary" &
 app=$!
 
-overlay() { xwininfo -name "Look the Hand Overlay"; }
+overlay() { xwininfo -name "Look at the Hand Overlay"; }
 expect_state() {
     for _ in {1..60}; do
         if overlay 2>/dev/null | grep -q "Map State: $1"; then return; fi
@@ -75,16 +75,16 @@ expect_state IsViewable
 xdotool key ctrl+alt+j key ctrl+alt+k
 expect_state IsUnMapped
 # Closing only the panel leaves a working tray, even with no visible windows.
-panel=$(xdotool search --onlyvisible --name '^Look the Hand$' | head -1)
+panel=$(xdotool search --onlyvisible --name '^Look at the Hand$' | head -1)
 xprop -id "$panel" WM_CLASS | grep -q '"io.lookthehand"'
 /usr/bin/python3 tests/tray-host.py close "$panel"
 sleep .35
-if xdotool search --onlyvisible --name '^Look the Hand$'; then exit 1; fi
+if xdotool search --onlyvisible --name '^Look at the Hand$'; then exit 1; fi
 tray "Enable hand"
 expect_state IsViewable
 xdotool mousemove 660 415
 sleep .15
-pixels() { xwd -silent -name "Look the Hand Overlay" | sha256sum | cut -d' ' -f1; }
+pixels() { xwd -silent -name "Look at the Hand Overlay" | sha256sum | cut -d' ' -f1; }
 rest=$(pixels)
 xdotool click 1
 left=$(pixels)
@@ -95,14 +95,14 @@ tray "Disable hand"
 expect_state IsUnMapped
 tray open
 sleep .4
-xdotool search --onlyvisible --name '^Look the Hand$'
+xdotool search --onlyvisible --name '^Look at the Hand$'
 # A second launch reopens the existing panel, even with no visible windows.
-panel=$(xdotool search --onlyvisible --name '^Look the Hand$' | head -1)
+panel=$(xdotool search --onlyvisible --name '^Look at the Hand$' | head -1)
 /usr/bin/python3 tests/tray-host.py close "$panel"
 sleep .35
 timeout 4 "$binary"
 sleep .6
-xdotool search --onlyvisible --name '^Look the Hand$'
+xdotool search --onlyvisible --name '^Look at the Hand$'
 click() { xdotool mousemove "$1" "$2" click 1; sleep .17; }
 # Use the live UI to change the toggle to Ctrl+Shift+A and turn off attention.
 click 72 606
@@ -111,6 +111,8 @@ click 498 390
 click 498 426
 click 498 510
 test -s "$XDG_CONFIG_HOME/autostart/io.lookthehand.desktop"
+grep -Fxq 'Name=Look at the Hand' "$XDG_CONFIG_HOME/autostart/io.lookthehand.desktop"
+grep -Fxq 'Icon=look-at-the-hand' "$XDG_CONFIG_HOME/autostart/io.lookthehand.desktop"
 click 498 510
 test ! -e "$XDG_CONFIG_HOME/autostart/io.lookthehand.desktop"
 click 498 550
@@ -145,14 +147,14 @@ unset app
 "$binary" &
 app=$!
 sleep .8
-if xdotool search --onlyvisible --name '^Look the Hand$'; then exit 1; fi
+if xdotool search --onlyvisible --name '^Look at the Hand$'; then exit 1; fi
 xdotool key ctrl+shift+a
 expect_state IsViewable
 xdotool key ctrl+alt+k
 expect_state IsUnMapped
 tray open
 sleep .4
-xdotool search --onlyvisible --name '^Look the Hand$'
+xdotool search --onlyvisible --name '^Look at the Hand$'
 tray Quit
 wait "$app"
 unset app

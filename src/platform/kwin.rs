@@ -10,6 +10,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+// Retain the script IDs so we can unload scripts left by older versions.
 const KEYS: &str = "look-the-hand-keys";
 const FOLLOW: &str = "look-the-hand-cursor";
 const SCRIPTING: &str = "org.kde.kwin.Scripting";
@@ -41,7 +42,7 @@ impl Kwin {
         let reply = bus.request_name("io.lookthehand.Input", false, false, true)?;
         ensure!(
             reply == RequestNameReply::PrimaryOwner,
-            "Look the Hand ya está abierto"
+            "Look at the Hand ya está abierto"
         );
         let mut desktop = Self {
             bus,
@@ -77,7 +78,7 @@ impl Kwin {
 
     fn start(&mut self, name: &str) -> Result<()> {
         let mut script = tempfile::Builder::new()
-            .prefix("look-the-hand-")
+            .prefix("look-at-the-hand-")
             .suffix(".js")
             .tempfile()?;
         let js = include_str!("kwin.js")

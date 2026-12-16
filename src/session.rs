@@ -75,7 +75,7 @@ fn login_entry(exe: &str) -> String {
         .replace('$', r"\\$")
         .replace('`', r"\\`");
     format!(
-        "[Desktop Entry]\nType=Application\nName=Look the Hand\nExec=\"{path}\"\nIcon=look-the-hand\nTerminal=false\n"
+        "[Desktop Entry]\nType=Application\nName=Look at the Hand\nExec=\"{path}\"\nIcon=look-at-the-hand\nTerminal=false\n"
     )
 }
 
@@ -100,6 +100,43 @@ fn login_entry(exe: &str) -> String {
 #[cfg(not(windows))]
 pub fn enabled() -> bool {
     login_path().is_ok_and(|p| p.is_file())
+}
+
+// Only rewrite the unmodified login entry created by the old app at this location.
+// In particular, running a portable copy must not take over another install's entry.
+#[cfg(not(windows))]
+pub fn upgrade_login() -> Result<()> {
+    let path = login_path()?;
+    if path.is_file() {
+        let exe = env::current_exe()?;
+        if matches_previous_install(&exe, &fs::read_to_string(path)?) {
+            set_enabled(true)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn matches_previous_install(exe: &Path, contents: &str) -> bool {
+    if !exe.ends_with("look-at-the-hand") {
+        return false;
+    }
+    let old = exe.with_file_name("look-the-hand");
+    #[cfg(target_os = "macos")]
+    let old = match old
+        .ancestors()
+        .nth(3)
+        .filter(|app| app.ends_with("Look at the Hand.app"))
+    {
+        Some(app) => app.with_file_name("Look the Hand.app/Contents/MacOS/look-the-hand"),
+        None => return false,
+    };
+    old.to_str().is_some_and(|p| {
+        login_entry(p)
+            .replace("Name=Look at the Hand\n", "Name=Look the Hand\n")
+            .replace("Icon=look-at-the-hand\n", "Icon=look-the-hand\n")
+            == contents
+    })
 }
 
 #[cfg(not(windows))]
@@ -159,9 +196,31 @@ pub fn set_enabled(on: bool) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(not(windows))]
+    #[test]
+    fn only_migrate_a_matching_login_entry() {
+        #[cfg(target_os = "linux")]
+        let (exe, old) = (
+            "/usr/bin/look-at-the-hand",
+            "[Desktop Entry]\nType=Application\nName=Look the Hand\nExec=\"/usr/bin/look-the-hand\"\nIcon=look-the-hand\nTerminal=false\n".to_string(),
+        );
+        #[cfg(target_os = "macos")]
+        let (exe, old) = (
+            "/Applications/Look at the Hand.app/Contents/MacOS/look-at-the-hand",
+            login_entry("/Applications/Look the Hand.app/Contents/MacOS/look-the-hand"),
+        );
+        assert!(matches_previous_install(Path::new(exe), &old));
+        assert!(!matches_previous_install(Path::new(exe), &login_entry(exe)));
+        assert!(!matches_previous_install(Path::new(exe), ""));
+        assert!(!matches_previous_install(
+            Path::new(&format!("/other{exe}")),
+            &old
+        ));
+    }
+
     #[test]
     fn only_one_owner_and_a_second_launch_reopens() {
-        let dir = env::temp_dir().join(format!("look-the-hand-test-{}", std::process::id()));
+        let dir = env::temp_dir().join(format!("look-at-the-hand-test-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         let owner = Instance::at(&dir, false).unwrap().unwrap();
         for active in [false, true] {

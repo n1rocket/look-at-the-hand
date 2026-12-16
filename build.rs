@@ -4,6 +4,9 @@ fn main() {
         println!("cargo:rerun-if-changed=assets/icon.ico");
         winresource::WindowsResource::new()
             .set_icon("assets/icon.ico")
+            .set("ProductName", "Look at the Hand")
+            .set("FileDescription", "Look at the Hand")
+            .set("OriginalFilename", "look-at-the-hand.exe")
             .compile()
             .expect("Windows application icon");
     }

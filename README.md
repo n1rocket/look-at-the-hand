@@ -1,44 +1,46 @@
 <p align="center">
   <img src="assets/icon.svg" width="86" alt="">
 </p>
-<h1 align="center">Look the Hand</h1>
+<h1 align="center">Look at the Hand</h1>
 <p align="center"><strong>A cartoon glove for your next screen share.</strong><br>
 Point at a chart, distinguish left and right clicks, or give one spot six quick taps.</p>
 
 <p align="center">
-  <a href="https://github.com/n1rocket/look-the-hand/releases/tag/v0.2.0"><img src="docs/badges/version.svg" alt="Release 0.2.0"></a>
+  <a href="https://github.com/n1rocket/look-at-the-hand/releases/tag/v0.2.0"><img src="docs/badges/version.svg" alt="Latest release · 0.2.0"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="MIT license"></a>
-  <a href="https://github.com/n1rocket/look-the-hand/actions/workflows/desktop.yml"><img src="docs/badges/platforms.svg" alt="Linux, Windows and macOS builds"></a>
-  <a href="https://github.com/n1rocket/look-the-hand/blob/master/Cargo.toml"><img src="docs/badges/rust.svg" alt="Rust 2024 edition"></a>
+  <a href="https://github.com/n1rocket/look-at-the-hand/actions/workflows/desktop.yml"><img src="docs/badges/platforms.svg" alt="Look at the Hand builds for Linux, Windows and macOS"></a>
+  <a href="https://github.com/n1rocket/look-at-the-hand/blob/master/Cargo.toml"><img src="docs/badges/rust.svg" alt="Rust 2024 edition"></a>
 </p>
 
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
   <a href="docs/guide.md">User guide</a> ·
-  <a href="https://github.com/n1rocket/look-the-hand/blob/master/CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/n1rocket/look-the-hand/blob/master/CONTRIBUTING.md">Contribute</a>
+  <a href="https://github.com/n1rocket/look-at-the-hand/blob/master/CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/n1rocket/look-at-the-hand/blob/master/CONTRIBUTING.md">Contribute</a>
 </p>
 
 ![Live screen recording of the glove highlighting weekly sign-ups with rings, purple brackets and a tapping animation](docs/demo.gif)
 
-Look the Hand draws a glove above your desktop. The dot next to its fingertip marks the real cursor. Click, select text and drag as usual. The glove flips at screen edges to keep the stick in view.
+Look at the Hand draws a glove above your desktop. The dot next to its fingertip marks the real cursor. Click, select text and drag as usual. The glove flips at screen edges to keep the stick in view.
 
 For example, point to the yellow column and press **Ctrl + Alt + J**. The glove stays on that column for six quick taps while you move your mouse elsewhere. The taps are visual. They never click the slide or advance the presentation.
 
 ## Install
 
-Quit any running copy before updating. For checksums, prerequisites, command-line options and removal, see the [installation guide](docs/install.md). Every [release](https://github.com/n1rocket/look-the-hand/releases/latest) includes SHA-256 checksums.
+**Look the Hand is now Look at the Hand.** The new name applies to the 0.2.1 builds on `master`. The 0.2.0 downloads below still use the original name. [Build the renamed app](#build-from-source) or see [how to upgrade](docs/install.md#upgrading-from-look-the-hand).
+
+Quit any running copy before updating. For checksums, prerequisites, command-line options and removal, see the [0.2.0 installation guide](https://github.com/n1rocket/look-at-the-hand/blob/v0.2.0/docs/install.md). Every [release](https://github.com/n1rocket/look-at-the-hand/releases/latest) includes SHA-256 checksums.
 
 | Platform | Recommended download | Install |
 | --- | --- | --- |
-| Windows x64 | [Setup EXE](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-windows-setup-x86_64.exe) | Open the wizard and follow the steps. Includes a Start menu shortcut and uninstaller. |
-| macOS · Apple silicon and Intel | [Installer PKG](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.pkg) or [Disk image DMG](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.dmg) | Run Installer or drag the app from the disk image to Applications. |
-| Ubuntu 24.04+ and compatible Debian systems | [DEB](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-linux-amd64.deb) | Open with the software installer. |
-| Fedora and compatible RPM systems | [RPM](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-linux-x86_64.rpm) | Open with the software installer. |
-| Arch Linux and CachyOS | [pacman package](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-0.2.0-1-x86_64.pkg.tar.zst) | Use the local package installer or `sudo pacman -U ./look-the-hand-0.2.0-1-x86_64.pkg.tar.zst`. |
+| Windows x64 | [Setup EXE](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-windows-setup-x86_64.exe) | Open the wizard and follow the steps. Includes a Start menu shortcut and uninstaller. |
+| macOS · Apple silicon and Intel | [Installer PKG](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.pkg) or [Disk image DMG](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.dmg) | Run Installer or drag the app from the disk image to Applications. |
+| Ubuntu 24.04+ and compatible Debian systems | [DEB](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-linux-amd64.deb) | Open with the software installer. |
+| Fedora and compatible RPM systems | [RPM](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-linux-x86_64.rpm) | Open with the software installer. |
+| Arch Linux and CachyOS | [pacman package](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-0.2.0-1-x86_64.pkg.tar.zst) | Use the local package installer or `sudo pacman -U ./look-the-hand-0.2.0-1-x86_64.pkg.tar.zst`. |
 
-For portable use, download the [Linux archive](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-linux-x86_64.tar.gz), [Windows ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-windows-x86_64.zip) or [Mac ZIP](https://github.com/n1rocket/look-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.zip). Linux builds require x86-64 and glibc 2.39 or later.
+For portable use, download the [Linux archive](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-linux-x86_64.tar.gz), [Windows ZIP](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-windows-x86_64.zip) or [Mac ZIP](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.0/look-the-hand-macos-universal.zip). Linux builds require x86-64 and glibc 2.39 or later.
 
 **Before downloading** · The Windows downloads and Mac installer are unsigned. The Mac app has an ad hoc signature and no Apple notarization. Some systems may block these downloads. You can also [build from source](#build-from-source).
 
@@ -83,12 +85,12 @@ For a video call, share the entire display. A single-window capture may leave ou
 Use current stable Rust and the [native prerequisites](docs/install.md#build-prerequisites).
 
 ```sh
-git clone https://github.com/n1rocket/look-the-hand.git
-cd look-the-hand
+git clone https://github.com/n1rocket/look-at-the-hand.git
+cd look-at-the-hand
 cargo run --release --locked
 ```
 
-Pass `-- --active` to Cargo to start with the glove visible. See the [contributor guide](https://github.com/n1rocket/look-the-hand/blob/master/CONTRIBUTING.md) for tests, code layout, packaging and the release process.
+Pass `-- --active` to Cargo to start with the glove visible. See the [contributor guide](https://github.com/n1rocket/look-at-the-hand/blob/master/CONTRIBUTING.md) for tests, code layout, packaging and the release process.
 
 ## License
 

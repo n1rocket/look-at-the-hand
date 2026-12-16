@@ -67,6 +67,11 @@ impl App {
         panel.set_attention_on(prefs.effects[2]);
         panel.set_reduced(prefs.reduced_motion);
         panel.set_hidden(prefs.start_hidden);
+        #[cfg(not(windows))]
+        if let Err(e) = session::upgrade_login() {
+            eprintln!("Autostart: {e:#}");
+            panel.set_login_error(true);
+        }
         panel.set_login(session::enabled());
         panel.set_tone(prefs.color as i32);
         panel.set_hand_size(prefs.size as i32);
@@ -467,7 +472,7 @@ fn main() -> Result<()> {
             "--show" => hidden = false,
             "--tray" => hidden = true,
             "-V" | "--version" => {
-                println!("look-the-hand {}", env!("CARGO_PKG_VERSION"));
+                println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
             "-h" | "--help" => {
@@ -475,7 +480,11 @@ fn main() -> Result<()> {
                     prefs.language,
                     &sys_locale::get_locale().unwrap_or_default(),
                 );
-                println!("look-the-hand [--active] [--show | --tray]\n{}", help(lang));
+                println!(
+                    "{} [--active] [--show | --tray]\n{}",
+                    env!("CARGO_PKG_NAME"),
+                    help(lang)
+                );
                 return Ok(());
             }
             _ => anyhow::bail!("Unknown option: {arg}"),

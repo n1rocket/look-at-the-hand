@@ -23,7 +23,7 @@ def notices(targets):
             if package["source"] and key in active:
                 crates[key] = package
 
-    print("Look the Hand | Third-party Rust dependencies")
+    print("Look at the Hand | Third-party Rust dependencies")
     print("Slint is used under the Slint Royalty-free License 2.0.")
     print("See Slint-LICENSE.md and Inter-LICENSE.txt in this distribution.\n")
     for key, package in sorted(crates.items()):

@@ -167,7 +167,7 @@ impl Layer {
                 &surface,
                 Some(output),
                 Level::Overlay,
-                "look-the-hand".into(),
+                "look-at-the-hand".into(),
                 &q,
                 (),
             );

@@ -1,4 +1,4 @@
-# Using Look the Hand
+# Using Look at the Hand
 
 Launch the app before a presentation. Leave it paused while setting up. Click the yellow preview with either mouse button, or use one of the three play controls. These previews work without global shortcuts.
 
@@ -39,6 +39,8 @@ On Linux, use a StatusNotifier or AppIndicator host. An XEmbed-only tray cannot 
 | There is no tray icon | Check the host, overflow area and app indicator settings. The panel still works without a tray. |
 
 ## Local data
+
+Versions through 0.2.0 used the name **Look the Hand**. The app keeps the same configuration directories, login identifiers and keyboard shortcut IDs so upgrades retain your settings.
 
 The panel saves preferences and shortcut assignments in `settings.json`. A lock file and a temporary request file in the same folder coordinate launches. To reset the app, switch off **Launch at login**, quit, then delete `settings.json`.
 

@@ -38,7 +38,7 @@ impl Overlay {
                     | WS_EX_TOOLWINDOW
                     | WS_EX_TOPMOST,
                 w!("STATIC"),
-                w!("Look the Hand Overlay"),
+                w!("Look at the Hand Overlay"),
                 WS_POPUP,
                 0,
                 0,

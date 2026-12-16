@@ -68,7 +68,7 @@ impl Overlay {
             window,
             AtomEnum::WM_NAME,
             AtomEnum::STRING,
-            b"Look the Hand Overlay",
+            b"Look at the Hand Overlay",
         )?;
         shape::rectangles(
             &conn,

@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub const RELEASES: &str = "https://github.com/n1rocket/look-the-hand/releases/latest";
+pub const RELEASES: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases/latest");
 
 fn compare(tag: &str, installed: &str) -> Option<String> {
     let v = Version::parse(tag.trim().trim_start_matches('v')).ok()?;
@@ -86,7 +86,7 @@ pub fn check() -> Option<String> {
             "release",
             "view",
             "--repo",
-            "github.com/n1rocket/look-the-hand",
+            env!("CARGO_PKG_REPOSITORY").trim_start_matches("https://"),
             "--json",
             "tagName",
             "--jq",
@@ -106,7 +106,7 @@ pub fn check() -> Option<String> {
             "8",
             "--max-filesize",
             "1048576",
-            "https://api.github.com/repos/n1rocket/look-the-hand/releases/latest",
+            "https://api.github.com/repos/n1rocket/look-at-the-hand/releases/latest",
         ],
     )?;
     let release: serde_json::Value = serde_json::from_str(&json).ok()?;

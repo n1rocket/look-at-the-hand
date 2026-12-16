@@ -20,7 +20,7 @@ global Theme {
 
 export component HandTray inherits SystemTrayIcon {
     icon: @image-url("../assets/icon.svg");
-    tooltip: "Look the Hand · " + (root.following ? @tr("Active") : @tr("Paused"));
+    tooltip: "Look at the Hand · " + (root.following ? @tr("Active") : @tr("Paused"));
     in property <bool> following;
     in property <bool> available;
     in property <bool> attention-on;
@@ -199,7 +199,7 @@ component Divider inherits Rectangle {
 }
 
 export component Panel inherits Window {
-    title: "Look the Hand";
+    title: "Look at the Hand";
     default-font-family: "Inter Variable";
     icon: @image-url("../assets/icon.svg");
     width: 548px;
@@ -268,7 +268,7 @@ export component Panel inherits Window {
     if root.page == 0: Rectangle {
         Label {
             x: 24px; y: 17px; height: 38px;
-            text: "Look the Hand";
+            text: "Look at the Hand";
             font-size: 28px;
             font-weight: 800;
             letter-spacing: -1px;
@@ -518,7 +518,7 @@ export component Panel inherits Window {
         Label {
             y: 195px; width: parent.width; height: 44px;
             horizontal-alignment: center; font-size: 26px; font-weight: 800;
-            text: "Look the Hand " + root.version;
+            text: "Look at the Hand " + root.version;
         }
         Text {
             y: 249px; width: parent.width; height: 75px;
@@ -542,7 +542,7 @@ export component Panel inherits Window {
                 : root.update == Check.new ? @tr("New version") + " · " + root.latest
                 : root.update == Check.current ? @tr("You’re up to date.")
                 : root.update == Check.unknown ? @tr("Could not verify the version. Open Releases in your browser.")
-                : root.update == Check.browser ? "github.com/n1rocket/look-the-hand/releases"
+                : root.update == Check.browser ? "github.com/n1rocket/look-at-the-hand/releases"
                 : @tr("Checks GitHub only when you ask.");
         }
         Link { x: 24px; y: 555px; width: 269px; height: 48px; filled: true; label: @tr("Check for updates"); clicked => { root.check-updates(); } }

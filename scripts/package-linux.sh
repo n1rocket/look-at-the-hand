@@ -4,31 +4,34 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p dist
 version=$(cargo metadata --locked --format-version 1 --no-deps | python3 -c 'import json,sys; print(json.load(sys.stdin)["packages"][0]["version"])')
-binary=target/release/look-the-hand
-test "$("$binary" --version)" = "look-the-hand $version"
+binary=target/release/look-at-the-hand
+test "$("$binary" --version)" = "look-at-the-hand $version"
 python3 scripts/notices.py >dist/THIRD-PARTY.txt
-tar -czf dist/look-the-hand-linux-x86_64.tar.gz --transform='s,^,look-the-hand/,' \
+tar -czf dist/look-at-the-hand-linux-x86_64.tar.gz --transform='s,^,look-at-the-hand/,' \
     LICENSE README.md docs assets/icon.svg assets/Inter-LICENSE.txt assets/Slint-LICENSE.md \
-    scripts/install-linux.sh scripts/io.lookthehand.desktop target/release/look-the-hand -C dist THIRD-PARTY.txt
+    scripts/install-linux.sh scripts/io.lookthehand.desktop target/release/look-at-the-hand -C dist THIRD-PARTY.txt
 [[ ${1:-} != --portable-only ]] || exit 0
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 root="$work/payload"
 out="$PWD/dist"
-url="https://github.com/n1rocket/look-the-hand"
+url="https://github.com/n1rocket/look-at-the-hand"
 summary="A presentation pointer with a cartoon glove and click effects"
-install -Dm755 "$binary" "$root/usr/bin/look-the-hand"
-install -Dm644 assets/icon.svg "$root/usr/share/icons/hicolor/scalable/apps/look-the-hand.svg"
-install -Dm644 assets/icon-1024.png "$root/usr/share/icons/hicolor/1024x1024/apps/look-the-hand.png"
+install -Dm755 "$binary" "$root/usr/bin/look-at-the-hand"
+install -Dm644 assets/icon.svg "$root/usr/share/icons/hicolor/scalable/apps/look-at-the-hand.svg"
+install -Dm644 assets/icon-1024.png "$root/usr/share/icons/hicolor/1024x1024/apps/look-at-the-hand.png"
 install -Dm644 scripts/io.lookthehand.desktop "$root/usr/share/applications/io.lookthehand.desktop"
 for notice in LICENSE assets/Inter-LICENSE.txt assets/Slint-LICENSE.md dist/THIRD-PARTY.txt; do
-    install -Dm644 "$notice" "$root/usr/share/licenses/look-the-hand/$(basename "$notice")"
+    install -Dm644 "$notice" "$root/usr/share/licenses/look-at-the-hand/$(basename "$notice")"
 done
 bytes=$(du -sb "$root/usr" | cut -f1)
 mkdir -p "$root/DEBIAN"
 cat > "$root/DEBIAN/control" <<DEB
-Package: look-the-hand
+Package: look-at-the-hand
+Conflicts: look-the-hand
+Replaces: look-the-hand
+Provides: look-the-hand
 Version: $version
 Section: utils
 Priority: optional
@@ -42,16 +45,19 @@ Description: $summary
  Highlight a point, show left and right clicks, or use the global shortcuts.
  Supports X11 and KDE Plasma 6 on Wayland.
 DEB
-dpkg-deb --root-owner-group -Zxz -z6 --threads-max=2 -b "$root" "$out/look-the-hand-linux-amd64.deb"
-dpkg-deb --info "$out/look-the-hand-linux-amd64.deb"
-dpkg-deb -x "$out/look-the-hand-linux-amd64.deb" "$work/deb"
-cmp "$binary" "$work/deb/usr/bin/look-the-hand"
+dpkg-deb --root-owner-group -Zxz -z6 --threads-max=2 -b "$root" "$out/look-at-the-hand-linux-amd64.deb"
+dpkg-deb --info "$out/look-at-the-hand-linux-amd64.deb"
+dpkg-deb -x "$out/look-at-the-hand-linux-amd64.deb" "$work/deb"
+cmp "$binary" "$work/deb/usr/bin/look-at-the-hand"
 
 # Build a pacman package with root ownership and a complete mtree.
 cd "$root"
 cat > .PKGINFO <<ARCH
-pkgname = look-the-hand
-pkgbase = look-the-hand
+pkgname = look-at-the-hand
+pkgbase = look-at-the-hand
+conflict = look-the-hand
+replaces = look-the-hand
+provides = look-the-hand
 pkgver = $version-1
 pkgdesc = $summary
 url = $url
@@ -73,15 +79,17 @@ optdepend = curl: manual update checks
 ARCH
 bsdtar --uid 0 --gid 0 --uname root --gname root --format=mtree \
     --options='!all,use-set,type,uid,gid,mode,time,size,sha256,link' -cf - .PKGINFO usr | gzip -n > .MTREE
-arch="$out/look-the-hand-$version-1-x86_64.pkg.tar.zst"
+arch="$out/look-at-the-hand-$version-1-x86_64.pkg.tar.zst"
 bsdtar --uid 0 --gid 0 --uname root --gname root -cf - .PKGINFO .MTREE usr | zstd -q -T2 -f -o "$arch"
-bsdtar -xOf "$arch" usr/bin/look-the-hand | cmp usr/bin/look-the-hand -
+bsdtar -xOf "$arch" usr/bin/look-at-the-hand | cmp usr/bin/look-at-the-hand -
 
 # Never re-strip a release executable or change its checksum during packaging.
 cat > "$work/app.spec" <<RPM
 %global debug_package %{nil}
 %global __os_install_post %{nil}
-Name: look-the-hand
+Name: look-at-the-hand
+Obsoletes: look-the-hand < 0.2.1
+Provides: look-the-hand = $version
 Version: $version
 Release: 1
 Summary: $summary
@@ -95,13 +103,13 @@ Emphasize mouse clicks or point during a presentation on X11 or KDE Plasma 6.
 mkdir -p "%{buildroot}"
 cp -a "$root/usr" "%{buildroot}/"
 %files
-/usr/bin/look-the-hand
+/usr/bin/look-at-the-hand
 /usr/share/applications/io.lookthehand.desktop
-/usr/share/icons/hicolor/scalable/apps/look-the-hand.svg
-/usr/share/icons/hicolor/1024x1024/apps/look-the-hand.png
-/usr/share/licenses/look-the-hand
+/usr/share/icons/hicolor/scalable/apps/look-at-the-hand.svg
+/usr/share/icons/hicolor/1024x1024/apps/look-at-the-hand.png
+/usr/share/licenses/look-at-the-hand
 RPM
 rpmbuild --define "_topdir $work/rpmbuild" --define "_smp_mflags -j2" -bb "$work/app.spec"
-cp "$work"/rpmbuild/RPMS/x86_64/*.rpm "$out/look-the-hand-linux-x86_64.rpm"
-rpm -qp --requires "$out/look-the-hand-linux-x86_64.rpm"
-bsdtar -xOf "$out/look-the-hand-linux-x86_64.rpm" ./usr/bin/look-the-hand | cmp usr/bin/look-the-hand -
+cp "$work"/rpmbuild/RPMS/x86_64/*.rpm "$out/look-at-the-hand-linux-x86_64.rpm"
+rpm -qp --requires "$out/look-at-the-hand-linux-x86_64.rpm"
+bsdtar -xOf "$out/look-at-the-hand-linux-x86_64.rpm" ./usr/bin/look-at-the-hand | cmp usr/bin/look-at-the-hand -

@@ -1,10 +1,10 @@
-# Contributing to Look the Hand
+# Contributing to Look at the Hand
 
 Bug reports, platform testing, translations and code changes are welcome.
 
 ## Report a problem
 
-[Open an issue](https://github.com/n1rocket/look-the-hand/issues/new/choose) with your app version, OS, desktop environment, display scale and steps to reproduce. On Linux include X11 or Wayland and the compositor version. State whether the panel preview, overlay and tray work independently. Crop screenshots to remove private information. For sensitive reports see [SECURITY.md](SECURITY.md).
+[Open an issue](https://github.com/n1rocket/look-at-the-hand/issues/new/choose) with your app version, OS, desktop environment, display scale and steps to reproduce. On Linux include X11 or Wayland and the compositor version. State whether the panel preview, overlay and tray work independently. Crop screenshots to remove private information. For sensitive reports see [SECURITY.md](SECURITY.md).
 
 ## Make a change
 
@@ -37,7 +37,7 @@ For manual testing, try all four screen corners, a second monitor, dragging, a c
 
 ## Translations
 
-English messages live in `ui/panel.slint` and use Slint’s `@tr` bindings. Update the UTF-8 PO catalogs under `translations/<language>/LC_MESSAGES/look-the-hand.po` and run `python3 tests/translations.py`. Keep each message on one line. The build embeds all catalogs. For a new locale, append its code to `LANGUAGES` in `src/model.rs` and its native name to the selector in the same order. Extend CLI help, the translation test, the desktop entry and Mac localizations. Existing settings store the language index.
+English messages live in `ui/panel.slint` and use Slint’s `@tr` bindings. Update the UTF-8 PO catalogs under `translations/<language>/LC_MESSAGES/look-at-the-hand.po` and run `python3 tests/translations.py`. Keep each message on one line. The build embeds all catalogs. For a new locale, append its code to `LANGUAGES` in `src/model.rs` and its native name to the selector in the same order. Extend CLI help, the translation test, the desktop entry and Mac localizations. Existing settings store the language index.
 
 ## Icon artwork
 
@@ -50,4 +50,4 @@ The [social preview](docs/social-preview.png) uses the same glove. Use it under 
 1. Update the version in `Cargo.toml`, refresh `Cargo.lock`, update the release links, badge and [changelog](CHANGELOG.md). Check third-party notices when dependencies change.
 2. Review the [Desktop workflow](.github/workflows/desktop.yml) for the exact commit. All three native jobs must pass. Linux validates catalogs, runs the isolated smoke test and compares all three native package payloads. Windows exercises the NSIS installer and uninstaller on the CI runner. macOS verifies both architectures, the ad hoc signature, disk image and expanded installer payload. See [packaging prerequisites](docs/install.md#build-prerequisites).
 3. Download all three artifacts into an empty directory with `gh run download RUN_ID --dir packages`. Inspect the archives, run available target builds and generate `SHA256SUMS` from the archive basenames.
-4. Create an annotated tag such as `v0.2.0` on the tested commit. Publish the release from that tag with the nine packages and archives, checksum file, installation notes and signing status. Verify the downloads. The workflow itself only builds artifacts and has read-only repository access.
+4. Create an annotated tag such as `v0.2.1` on the tested commit. Publish the release from that tag with the nine packages and archives, checksum file, installation notes and signing status. Verify the downloads. The workflow itself only builds artifacts and has read-only repository access.

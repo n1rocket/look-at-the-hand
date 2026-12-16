@@ -112,6 +112,7 @@ impl Default for Settings {
 
 impl Settings {
     pub fn file() -> Result<PathBuf> {
+        // Keep the original application ID for preferences and the single-instance lock.
         Ok(ProjectDirs::from("io", "LookTheHand", "look-the-hand")
             .context("No se encontró el directorio de preferencias")?
             .config_dir()

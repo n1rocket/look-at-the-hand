@@ -34,7 +34,7 @@ if (@TRACK@) {
         const [chord, label] = bindings[i];
         const suffix = chord === ["Ctrl+Alt+H", "Ctrl+Alt+J", "Ctrl+Alt+K"][i]
             ? "" : "-" + chord.replace(/\+/g, "-");
-        registerShortcut("LookTheHand-" + name + suffix, "Look the Hand · " + label, chord,
+        registerShortcut("LookTheHand-" + name + suffix, "Look at the Hand · " + label, chord,
             function () { notify(name, function () {}); });
     });
     notify("ready", function () {});

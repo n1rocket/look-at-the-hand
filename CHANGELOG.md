@@ -1,6 +1,12 @@
 # Changelog
 
-## [0.2.0](https://github.com/n1rocket/look-the-hand/releases/tag/v0.2.0) · 2026-12-14
+## 0.2.1 · Unreleased
+
+- **Look the Hand** is now **Look at the Hand**. The panel, tray, shortcuts, launchers and installers use the new name. The command is now `look-at-the-hand`.
+- Preferences and custom shortcuts carry over. Linux packages declare the old package as replaced. Windows Setup updates the Start menu shortcut when upgrading in place.
+- Update checks and documentation now point to [n1rocket/look-at-the-hand](https://github.com/n1rocket/look-at-the-hand). Earlier releases retain their original files.
+
+## [0.2.0](https://github.com/n1rocket/look-at-the-hand/releases/tag/v0.2.0) · 2026-12-14
 
 - Install with the Windows setup wizard, macOS package or disk image, or a Linux DEB, RPM or Arch package. Portable archives remain available.
 - Use the panel and tray in six languages. Select a light, dark or system theme.
@@ -8,13 +14,13 @@
 - Choose whether to launch at login and start in the tray. Starting a second copy brings back the panel.
 - Check for updates on demand from About. Existing pointer preferences carry over.
 
-## [0.1.1](https://github.com/n1rocket/look-the-hand/releases/tag/v0.1.1) · 2026-12-14
+## [0.1.1](https://github.com/n1rocket/look-at-the-hand/releases/tag/v0.1.1) · 2026-12-14
 
 - The new app icon shares the pointer's glove and stays legible at tray sizes.
 - The Linux window now identifies itself with the same ID as the desktop launcher.
 - The default branch is now `master`. Desktop builds check the generated icons against the source artwork.
 
-## [0.1.0](https://github.com/n1rocket/look-the-hand/releases/tag/v0.1.0) · 2026-12-14
+## [0.1.0](https://github.com/n1rocket/look-at-the-hand/releases/tag/v0.1.0) · 2026-12-14
 
 First desktop release for Linux x86-64, Windows x64 and macOS on Intel and Apple silicon.
 

@@ -1,12 +1,15 @@
 # Run on a disposable Windows CI runner only.
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Use an isolated Actions runner' }
-$dir = Join-Path $env:LOCALAPPDATA 'Programs\Look the Hand'
-$exe = Join-Path $dir 'look-the-hand.exe'
-$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Look the Hand.lnk'
-$setup = Start-Process dist/look-the-hand-windows-setup-x86_64.exe -ArgumentList '/S' -Wait -PassThru
+$dir = Join-Path $env:LOCALAPPDATA 'Programs\Look at the Hand'
+$exe = Join-Path $dir 'look-at-the-hand.exe'
+$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Look at the Hand.lnk'
+$setup = Start-Process dist/look-at-the-hand-windows-setup-x86_64.exe -ArgumentList '/S' -Wait -PassThru
 if ($setup.ExitCode -ne 0 -or !(Test-Path $shortcut)) { throw 'Setup failed' }
-if ((Get-FileHash $exe).Hash -ne (Get-FileHash target/release/look-the-hand.exe).Hash) { throw 'Binary mismatch' }
+if ((Get-FileHash $exe).Hash -ne (Get-FileHash target/release/look-at-the-hand.exe).Hash) { throw 'Binary mismatch' }
+$target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
+if ($target -ne $exe) { throw 'Start menu target mismatch' }
+if ((Get-Item $exe).VersionInfo.ProductName -ne 'Look at the Hand') { throw 'Wrong product name' }
 $first = Start-Process $exe -ArgumentList '--show' -PassThru
 try {
     for ($i = 0; $i -lt 50; $i++) {
@@ -16,6 +19,7 @@ try {
         Start-Sleep -Milliseconds 250
     }
     if ($first.MainWindowHandle -eq 0) { throw 'No settings panel' }
+    if ($first.MainWindowTitle -ne 'Look at the Hand') { throw 'Incorrect window title' }
     $second = Start-Process $exe -PassThru
     if (!$second.WaitForExit(6000) -or $second.ExitCode -ne 0) { throw 'Second instance did not exit' }
 } finally {
