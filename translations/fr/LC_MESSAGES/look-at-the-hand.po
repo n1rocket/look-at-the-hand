@@ -6,6 +6,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Microsoft Store manages updates."
+msgstr "Microsoft Store gère les mises à jour."
+
+msgid "Test edition. Install a new MSIX to update."
+msgstr "Édition de test. Installez un nouveau MSIX pour la mise à jour."
+
 msgid "Active"
 msgstr "Active"
 

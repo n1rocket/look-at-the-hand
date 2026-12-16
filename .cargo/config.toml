@@ -1,0 +1,3 @@
+# Keep the desktop binary self-contained in the ZIP, NSIS and MSIX packages.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

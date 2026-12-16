@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap uap5 rescap">
+  <Identity Name="LookAtTheHand.Preview" Publisher="CN=Look at the Hand Private Test"
+            Version="1.0.0.0" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>Look at the Hand</DisplayName>
+    <PublisherDisplayName>Look at the Hand Private Test</PublisherDisplayName>
+    <Logo>Assets\Logo50.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US"/>
+    <Resource Language="es-ES"/>
+    <Resource Language="de-DE"/>
+    <Resource Language="fr-FR"/>
+    <Resource Language="it-IT"/>
+    <Resource Language="pt-PT"/>
+  </Resources>
+  <Applications>
+    <Application Id="LookAtTheHand" Executable="look-at-the-hand.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Look at the Hand" Description="Point, highlight clicks and draw attention during presentations."
+                          BackgroundColor="transparent" Square44x44Logo="Assets\Logo44.png"
+                          Square150x150Logo="Assets\Logo150.png"/>
+      <Extensions>
+        <uap5:Extension Category="windows.startupTask" Executable="look-at-the-hand.exe"
+                        EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask TaskId="LookAtTheHandStartup" Enabled="false" DisplayName="Look at the Hand"/>
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust"/>
+  </Capabilities>
+</Package>

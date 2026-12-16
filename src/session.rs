@@ -157,6 +157,57 @@ pub fn set_enabled(on: bool) -> Result<()> {
 }
 
 #[cfg(windows)]
+mod packaged {
+    use super::*;
+    use windows::ApplicationModel::{Package, PackageSignatureKind, StartupTask, StartupTaskState};
+
+    pub fn current() -> bool {
+        Package::Current().is_ok()
+    }
+
+    pub fn from_store() -> bool {
+        Package::Current()
+            .and_then(|package| package.SignatureKind())
+            .is_ok_and(|kind| kind == PackageSignatureKind::Store)
+    }
+
+    // The manifest owns this task. A Run entry would point at a versioned
+    // WindowsApps path and could outlive the package that installed it.
+    fn task() -> Result<StartupTask> {
+        Ok(StartupTask::GetAsync(&"LookAtTheHandStartup".into())?.join()?)
+    }
+
+    fn enabled_state(state: StartupTaskState) -> bool {
+        matches!(
+            state,
+            StartupTaskState::Enabled | StartupTaskState::EnabledByPolicy
+        )
+    }
+
+    pub fn enabled() -> Result<bool> {
+        Ok(enabled_state(task()?.State()?))
+    }
+
+    pub fn set_enabled(on: bool) -> Result<()> {
+        let task = task()?;
+        let state = if on {
+            task.RequestEnableAsync()?.join()?
+        } else {
+            task.Disable()?;
+            task.State()?
+        };
+        anyhow::ensure!(
+            enabled_state(state) == on,
+            "Windows controls this startup task"
+        );
+        Ok(())
+    }
+}
+
+#[cfg(windows)]
+pub use packaged::{current as is_packaged, from_store};
+
+#[cfg(windows)]
 fn registry(action: &str) -> std::process::Command {
     use std::os::windows::process::CommandExt;
     let mut cmd = std::process::Command::new(
@@ -173,6 +224,9 @@ fn registry(action: &str) -> std::process::Command {
 
 #[cfg(windows)]
 pub fn enabled() -> bool {
+    if is_packaged() {
+        return packaged::enabled().unwrap_or(false);
+    }
     registry("query")
         .output()
         .is_ok_and(|out| out.status.success())
@@ -180,6 +234,9 @@ pub fn enabled() -> bool {
 
 #[cfg(windows)]
 pub fn set_enabled(on: bool) -> Result<()> {
+    if is_packaged() {
+        return packaged::set_enabled(on);
+    }
     let mut cmd = registry(if on { "add" } else { "delete" });
     if on {
         let path = env::current_exe()?;

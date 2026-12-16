@@ -38,6 +38,14 @@ fn main() -> Result<()> {
         );
         Ok(pixels.encode_png()?)
     };
+    if let Some(output) = std::env::args_os().nth(1) {
+        let output = std::path::PathBuf::from(output);
+        fs::create_dir_all(&output)?;
+        for size in [44, 50, 150] {
+            fs::write(output.join(format!("Logo{size}.png")), render(size)?)?;
+        }
+        return Ok(());
+    }
     fs::write("assets/icon.svg", source)?;
     fs::write("assets/icon-1024.png", render(1024)?)?;
     let mut frames = Vec::new();

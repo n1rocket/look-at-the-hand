@@ -236,6 +236,8 @@ export component Panel inherits Window {
     in-out property <int> modifiers;
     in property <bool> key-error;
     in property <Check> update;
+    in property <bool> msix;
+    in property <bool> store;
     in property <string> latest;
     callback action(int);
     callback reconnect();
@@ -538,14 +540,16 @@ export component Panel inherits Window {
             x: 25px; y: 471px; width: 498px; height: 68px; wrap: word-wrap;
             horizontal-alignment: center; font-size: 14px;
             color: Theme.muted;
-            text: root.update == Check.checking ? @tr("Checking GitHub…")
+            text: root.store ? @tr("Microsoft Store manages updates.")
+                : root.msix ? @tr("Test edition. Install a new MSIX to update.")
+                : root.update == Check.checking ? @tr("Checking GitHub…")
                 : root.update == Check.new ? @tr("New version") + " · " + root.latest
                 : root.update == Check.current ? @tr("You’re up to date.")
                 : root.update == Check.unknown ? @tr("Could not verify the version. Open Releases in your browser.")
                 : root.update == Check.browser ? "github.com/n1rocket/look-at-the-hand/releases"
                 : @tr("Checks GitHub only when you ask.");
         }
-        Link { x: 24px; y: 555px; width: 269px; height: 48px; filled: true; label: @tr("Check for updates"); clicked => { root.check-updates(); } }
-        Link { x: 305px; y: 555px; width: 219px; height: 48px; filled: true; label: @tr("Open Releases"); clicked => { root.open-releases(); } }
+        if !root.msix: Link { x: 24px; y: 555px; width: 269px; height: 48px; filled: true; label: @tr("Check for updates"); clicked => { root.check-updates(); } }
+        if !root.msix: Link { x: 305px; y: 555px; width: 219px; height: 48px; filled: true; label: @tr("Open Releases"); clicked => { root.open-releases(); } }
     }
 }

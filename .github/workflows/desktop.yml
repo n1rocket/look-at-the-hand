@@ -76,12 +76,32 @@ jobs:
         run: |
           ./scripts/package-windows.ps1
           ./tests/windows.ps1
+      - name: Build a test MSIX with a disposable signing key
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/package-msix.ps1
+      - name: Verify the test MSIX signature, install and remove the app
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tests/msix.ps1
+      - name: Keep the test MSIX separate from release downloads
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: msix-windows-x64-test
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            dist/msix-test/*.msix
+            dist/msix-test/*.cer
+            dist/msix-test/SHA256SUMS
       - name: Build, sign and verify the universal Mac bundle
         if: runner.os == 'macOS'
         run: bash scripts/package-macos.sh --reuse-native
       - uses: actions/upload-artifact@v4
         with:
           name: look-at-the-hand-${{ runner.os }}
+          retention-days: 3
           if-no-files-found: error
           path: |
             dist/look-at-the-hand-linux-x86_64.tar.gz

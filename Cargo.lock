@@ -2419,6 +2419,7 @@ dependencies = [
  "wayland-client",
  "wayland-protocols-wlr",
  "webbrowser",
+ "windows",
  "windows-sys 0.61.2",
  "winresource",
  "x11rb",

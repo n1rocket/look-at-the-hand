@@ -67,6 +67,11 @@ impl App {
         panel.set_attention_on(prefs.effects[2]);
         panel.set_reduced(prefs.reduced_motion);
         panel.set_hidden(prefs.start_hidden);
+        #[cfg(windows)]
+        if session::is_packaged() {
+            panel.set_msix(true);
+            panel.set_store(session::from_store());
+        }
         #[cfg(not(windows))]
         if let Err(e) = session::upgrade_login() {
             eprintln!("Autostart: {e:#}");

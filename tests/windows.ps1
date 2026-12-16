@@ -10,6 +10,10 @@ if ((Get-FileHash $exe).Hash -ne (Get-FileHash target/release/look-at-the-hand.e
 $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
 if ($target -ne $exe) { throw 'Start menu target mismatch' }
 if ((Get-Item $exe).VersionInfo.ProductName -ne 'Look at the Hand') { throw 'Wrong product name' }
+$imports = & llvm-readobj --coff-imports $exe
+if ($LASTEXITCODE -ne 0 -or !($imports -match 'KERNEL32.dll') -or ($imports -match 'VCRUNTIME\d+.*\.dll')) {
+    throw 'Expected a self-contained executable without a separate Visual C++ runtime'
+}
 $first = Start-Process $exe -ArgumentList '--show' -PassThru
 try {
     for ($i = 0; $i -lt 50; $i++) {
