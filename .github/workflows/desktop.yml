@@ -60,7 +60,7 @@ jobs:
       - name: Verify the platform icons match the pointer artwork
         run: |
           cargo run --locked --release --example icons
-          git diff --exit-code -- assets/icon.svg assets/icon-1024.png assets/icon.ico
+          git -c safe.directory="$PWD" diff --exit-code -- assets/icon.svg assets/icon-1024.png assets/icon.ico
       - name: Build native executable
         run: cargo build --locked --release
       - name: Check X11 and D-Bus tray, then package Linux
