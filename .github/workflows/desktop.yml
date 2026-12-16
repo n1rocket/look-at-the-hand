@@ -66,6 +66,7 @@ jobs:
       - name: Check X11 and D-Bus tray, then package Linux
         run: |
           python3 tests/translations.py
+          python3 tests/distribution.py
           timeout 90 bash tests/smoke-x11.sh
           bash scripts/package-linux.sh
       - uses: actions/upload-artifact@v4
@@ -125,12 +126,18 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          ./scripts/package-windows.ps1
-          ./tests/windows.ps1
+          # Exercise both NSIS passes without contacting any signing provider.
+          ./scripts/package-windows.ps1 -Stage Export
+          ./scripts/package-windows.ps1 -Stage Import
+          ./tests/windows.ps1 -Repacked
       - name: Build a test MSIX with a disposable signing key
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/package-msix.ps1
+      - name: Validate Store packaging without a publisher account
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/store-package.ps1
       - name: Verify the test MSIX signature, install and remove the app
         if: runner.os == 'Windows'
         shell: powershell

@@ -55,6 +55,8 @@ rmdir "$data/look-at-the-hand" 2>/dev/null || true
 
 ## Windows
 
+For private testing of a packaged Windows build, follow the [MSIX guide](windows-store.md). The preview, Store submission and Setup EXE have separate installation instructions. The downloads below refer to the current release.
+
 In PowerShell, compare the hash with the Windows line in `SHA256SUMS`.
 
 ```powershell
@@ -102,7 +104,7 @@ cargo run --locked --release -- --active
 The compiled program lives under `target/release/`. Packaging also needs Python 3 for the dependency notices.
 
 - On Ubuntu, install `rpm libarchive-tools zstd` and run `bash scripts/package-linux.sh`. Pass `--portable-only` for just the tarball.
-- On Windows, install NSIS 3 and run `.\\scripts\\package-windows.ps1` from PowerShell 7.
+- On Windows, install NSIS 3.08 or later and run `.\scripts\package-windows.ps1` from PowerShell 7. After a release build, use `.\scripts\package-msix.ps1` for the [test MSIX](windows-store.md).
 - On macOS, `bash scripts/package-macos.sh` creates the ZIP, DMG and PKG using Apple’s command-line utilities.
 
 Pass `--show` to force the panel open or `--tray` to start hidden for one launch. The panel always opens if the app cannot reach the tray or desktop.

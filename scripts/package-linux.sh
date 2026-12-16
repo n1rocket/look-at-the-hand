@@ -8,7 +8,7 @@ binary=target/release/look-at-the-hand
 test "$("$binary" --version)" = "look-at-the-hand $version"
 python3 scripts/notices.py >dist/THIRD-PARTY.txt
 tar -czf dist/look-at-the-hand-linux-x86_64.tar.gz --transform='s,^,look-at-the-hand/,' \
-    LICENSE README.md docs assets/icon.svg assets/Inter-LICENSE.txt assets/Slint-LICENSE.md \
+    LICENSE README.md PRIVACY.md SECURITY.md docs assets/icon.svg assets/Inter-LICENSE.txt assets/Slint-LICENSE.md \
     scripts/install-linux.sh scripts/io.lookthehand.desktop target/release/look-at-the-hand -C dist THIRD-PARTY.txt
 [[ ${1:-} != --portable-only ]] || exit 0
 
@@ -22,7 +22,7 @@ install -Dm755 "$binary" "$root/usr/bin/look-at-the-hand"
 install -Dm644 assets/icon.svg "$root/usr/share/icons/hicolor/scalable/apps/look-at-the-hand.svg"
 install -Dm644 assets/icon-1024.png "$root/usr/share/icons/hicolor/1024x1024/apps/look-at-the-hand.png"
 install -Dm644 scripts/io.lookthehand.desktop "$root/usr/share/applications/io.lookthehand.desktop"
-for notice in LICENSE assets/Inter-LICENSE.txt assets/Slint-LICENSE.md dist/THIRD-PARTY.txt; do
+for notice in LICENSE PRIVACY.md SECURITY.md assets/Inter-LICENSE.txt assets/Slint-LICENSE.md dist/THIRD-PARTY.txt; do
     install -Dm644 "$notice" "$root/usr/share/licenses/look-at-the-hand/$(basename "$notice")"
 done
 bytes=$(du -sb "$root/usr" | cut -f1)

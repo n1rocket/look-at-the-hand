@@ -43,7 +43,7 @@ try {
     $manifest.Save("$payload/AppxManifest.xml")
     cargo run --release --locked --example icons -- "$payload/Assets"
     if ($LASTEXITCODE -ne 0) { throw 'Cannot render MSIX icons' }
-    Copy-Item target/release/look-at-the-hand.exe, LICENSE -Destination $payload
+    Copy-Item target/release/look-at-the-hand.exe, LICENSE, PRIVACY.md, SECURITY.md -Destination $payload
     Copy-Item assets/Slint-LICENSE.md, assets/Inter-LICENSE.txt -Destination "$payload/Assets"
     python scripts/notices.py > "$payload/THIRD-PARTY.txt"
     if ($LASTEXITCODE -ne 0) { throw 'Cannot generate third-party notices' }

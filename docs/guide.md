@@ -20,6 +20,8 @@ Open **Settings** from the panel or tray. Changes are saved as you make them.
 
 ## Updates
 
+Microsoft Store installations receive updates through the Store. For a test MSIX, follow the [preview guide](windows-store.md) to switch builds. Both packaged editions omit the GitHub update controls.
+
 **About → Check for updates** asks GitHub for the latest stable version. A signed-in installation of GitHub CLI can read restricted releases. If that check fails, the app tries the public GitHub API using curl. **Open Releases** opens GitHub in your browser. The app does not download or run an installer on its own.
 
 ## Tray

@@ -7,7 +7,7 @@ if (!(Test-Path -LiteralPath $exe -PathType Leaf)) {
     throw 'Extract the entire Windows release ZIP first.'
 }
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
-foreach ($file in 'look-at-the-hand.exe', 'LICENSE', 'THIRD-PARTY.txt', 'assets') {
+foreach ($file in 'look-at-the-hand.exe', 'LICENSE', 'PRIVACY.md', 'SECURITY.md', 'THIRD-PARTY.txt', 'assets') {
     Copy-Item -LiteralPath (Join-Path $root $file) -Destination $dest -Recurse -Force
 }
 $programs = [Environment]::GetFolderPath('Programs')

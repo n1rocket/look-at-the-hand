@@ -24,7 +24,7 @@ done
 app="dist/Look at the Hand.app"
 resources="$app/Contents/Resources"
 mkdir -p "$app/Contents/MacOS" "$resources" dist/icon.iconset
-cp LICENSE assets/Inter-LICENSE.txt assets/Slint-LICENSE.md "$resources/"
+cp LICENSE PRIVACY.md SECURITY.md assets/Inter-LICENSE.txt assets/Slint-LICENSE.md "$resources/"
 python3 scripts/notices.py aarch64-apple-darwin x86_64-apple-darwin >"$resources/THIRD-PARTY.txt"
 for size in 16 32 128 256 512; do
     sips -z "$size" "$size" assets/icon-1024.png --out "dist/icon.iconset/icon_${size}x${size}.png" >/dev/null
@@ -57,26 +57,4 @@ plutil -lint "$app/Contents/Info.plist"
 lipo "$app/Contents/MacOS/look-at-the-hand" -verify_arch arm64 x86_64
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
-ditto -c -k --keepParent "$app" dist/look-at-the-hand-macos-universal.zip
-
-# A Finder disk image and a guided Installer package, both using the verified bundle.
-staging=$(mktemp -d)
-trap 'rm -rf "$staging"' EXIT
-mkdir "$staging/image" "$staging/root"
-ditto "$app" "$staging/image/Look at the Hand.app"
-ln -s /Applications "$staging/image/Applications"
-hdiutil create -quiet -ov -format UDZO -fs HFS+ -volname "Look at the Hand" \
-    -srcfolder "$staging/image" dist/look-at-the-hand-macos-universal.dmg
-hdiutil verify dist/look-at-the-hand-macos-universal.dmg
-ditto "$app" "$staging/root/Look at the Hand.app"
-pkgbuild --analyze --root "$staging/root" "$staging/components.plist"
-plutil -replace 0.BundleIsRelocatable -bool NO "$staging/components.plist"
-pkgbuild --root "$staging/root" --component-plist "$staging/components.plist" \
-    --identifier io.lookthehand.app --version "$version" --install-location /Applications \
-    dist/look-at-the-hand-macos-universal.pkg
-pkgutil --expand-full dist/look-at-the-hand-macos-universal.pkg "$staging/expanded"
-installed=$(find "$staging/expanded" -name 'Look at the Hand.app' -type d -print -quit)
-test -n "$installed"
-codesign --verify --strict "$installed"
-cmp "$installed/Contents/MacOS/look-at-the-hand" "$app/Contents/MacOS/look-at-the-hand"
-test "$("$installed/Contents/MacOS/look-at-the-hand" --version)" = "look-at-the-hand $version"
+bash scripts/distribute-macos.sh

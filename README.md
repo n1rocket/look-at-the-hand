@@ -16,6 +16,8 @@ Point at a chart, distinguish left and right clicks, or give one spot six quick 
   <a href="#install">Install</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
   <a href="docs/guide.md">User guide</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="docs/signing.md">Code signing policy</a> ·
   <a href="https://github.com/n1rocket/look-at-the-hand/blob/master/CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/n1rocket/look-at-the-hand/blob/master/CONTRIBUTING.md">Contribute</a>
 </p>
@@ -43,6 +45,8 @@ Choose a download below and verify it against [`SHA256SUMS`](https://github.com/
 For portable use, download the [Linux archive](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.1/look-at-the-hand-linux-x86_64.tar.gz), [Windows ZIP](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.1/look-at-the-hand-windows-x86_64.zip) or [Mac ZIP](https://github.com/n1rocket/look-at-the-hand/releases/download/v0.2.1/look-at-the-hand-macos-universal.zip). Linux builds require x86-64 and glibc 2.39 or later.
 
 **Before downloading** · The Windows downloads and Mac installer are unsigned. The Mac app has an ad hoc signature and no Apple notarization. Some systems may block these downloads. You can also [build from source](#build-from-source).
+
+**Testing on Windows** · A separate [MSIX preview](docs/windows-store.md) is available from the Desktop workflow for isolated testing. It uses a temporary test certificate. The 0.2.1 release above remains unchanged. See the [code signing policy](docs/signing.md) for publisher verification.
 
 **Linux support** · The desktop overlay supports X11 and KDE Plasma 6 on Wayland. Click animations on KDE require a KWin session with scripted effects and mouse button notifications. Other Wayland desktops, including GNOME Wayland, currently have the panel preview only. A StatusNotifier host is required for the Linux tray.
 

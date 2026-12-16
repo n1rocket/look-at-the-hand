@@ -14,7 +14,7 @@ fi
 install -Dm755 "$binary" "$dest"
 install -Dm644 assets/icon.svg "$icon"
 touch "$data/icons/hicolor"
-for notice in LICENSE assets/Inter-LICENSE.txt assets/Slint-LICENSE.md; do
+for notice in LICENSE PRIVACY.md SECURITY.md assets/Inter-LICENSE.txt assets/Slint-LICENSE.md; do
     install -Dm644 "$notice" "$data/look-at-the-hand/$(basename "$notice")"
 done
 if [[ -f THIRD-PARTY.txt ]]; then

@@ -23,8 +23,10 @@ VIAddVersionKey "LegalCopyright" "Copyright 2026 Armando Bueno"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
+!ifndef IMPORT_UNINSTALLER
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!endif
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
 !insertmacro MUI_LANGUAGE "French"
@@ -44,13 +46,19 @@ Section
   SetOutPath "$INSTDIR"
   File "..\dist\bundle\look-at-the-hand.exe"
   File "..\dist\bundle\LICENSE"
+  File "..\dist\bundle\PRIVACY.md"
+  File "..\dist\bundle\SECURITY.md"
   File "..\dist\bundle\THIRD-PARTY.txt"
   SetOutPath "$INSTDIR\assets"
   File "..\dist\bundle\assets\icon.svg"
   File "..\dist\bundle\assets\Inter-LICENSE.txt"
   File "..\dist\bundle\assets\Slint-LICENSE.md"
   SetOutPath "$INSTDIR"
+!ifdef IMPORT_UNINSTALLER
+  File "..\dist\components\Uninstall.exe"
+!else
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+!endif
   CreateShortcut "$SMPROGRAMS\Look at the Hand.lnk" "$INSTDIR\look-at-the-hand.exe"
   ; Keep the uninstall ID and custom install location on an in-place upgrade.
   ReadRegStr $0 HKCU "${UNINSTALL}" "DisplayIcon"
@@ -74,6 +82,10 @@ Section
   WriteRegDWORD HKCU "${UNINSTALL}" "NoRepair" 1
 SectionEnd
 
+!ifdef EXPORT_UNINSTALLER
+  !uninstfinalize 'copy /Y "%1" "${EXPORT_UNINSTALLER}" >nul' = 0
+!endif
+!ifndef IMPORT_UNINSTALLER
 Section "Uninstall"
   SetShellVarContext current
   Delete "$INSTDIR\look-at-the-hand.exe"
@@ -85,6 +97,8 @@ Section "Uninstall"
   Delete "$INSTDIR\assets\Slint-LICENSE.md"
   RMDir "$INSTDIR\assets"
   Delete "$INSTDIR\LICENSE"
+  Delete "$INSTDIR\PRIVACY.md"
+  Delete "$INSTDIR\SECURITY.md"
   Delete "$INSTDIR\THIRD-PARTY.txt"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
@@ -94,3 +108,4 @@ Section "Uninstall"
   StrCmp $0 '"$INSTDIR\look-at-the-hand.exe"' 0 +2
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "LookTheHand"
 SectionEnd
+!endif

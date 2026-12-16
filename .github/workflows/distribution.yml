@@ -1,0 +1,170 @@
+name: Prepare distribution
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Prepare a private artifact from master without publishing it
+        type: choice
+        required: true
+        options:
+          - microsoft-store
+          - signpath
+          - apple
+permissions:
+  contents: read
+  actions: read
+env:
+  CARGO_BUILD_JOBS: 2
+
+jobs:
+  store:
+    if: github.ref == 'refs/heads/master' && inputs.target == 'microsoft-store'
+    runs-on: windows-2025
+    timeout-minutes: 55
+    env:
+      MSIX_NAME: ${{ vars.MSIX_NAME }}
+      MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+      MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+    steps:
+      - name: Require a reserved Partner Center identity
+        run: |
+          if (!$env:MSIX_NAME -or !$env:MSIX_PUBLISHER -or !$env:MSIX_PUBLISHER_DISPLAY_NAME) {
+            throw 'Configure the three Store identity variables from docs/windows-store.md'
+          }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - run: ./scripts/package-msix.ps1 -Mode Store
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: msix-for-partner-center
+          path: dist/msix-store/
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    if: github.ref == 'refs/heads/master' && inputs.target == 'signpath'
+    runs-on: windows-2025
+    environment: signpath
+    timeout-minutes: 95
+    env:
+      SIGNPATH_SIGNER: ${{ vars.SIGNPATH_SIGNER }}
+    steps:
+      - name: Require the approved signing policy
+        env:
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT: ${{ vars.SIGNPATH_PROJECT }}
+          POLICY: ${{ vars.SIGNPATH_POLICY }}
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          if (!$env:ORG -or !$env:PROJECT -or !$env:POLICY -or !$env:SIGNPATH_SIGNER -or !$env:TOKEN) {
+            throw 'Missing SignPath configuration. See docs/signing.md'
+          }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install NSIS if missing
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe") -and !(Get-Command makensis.exe -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed' }
+          }
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - run: ./scripts/package-windows.ps1 -Stage Export
+      - id: components
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unsigned-components
+          path: |
+            dist/components/look-at-the-hand.exe
+            dist/components/Uninstall.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Request approval to sign the application and uninstaller
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: components
+          github-artifact-id: ${{ steps.components.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1200
+          output-artifact-directory: dist/signed-Components
+      - name: Verify the components and rebuild the ZIP and installer
+        run: |
+          ./scripts/verify-signpath.ps1 -Stage Components
+          ./scripts/package-windows.ps1 -Stage Import
+      - id: setup
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unsigned-setup
+          path: dist/look-at-the-hand-windows-setup-x86_64.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Request approval to sign the final installer
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1200
+          output-artifact-directory: dist/signed-Setup
+      - name: Check signatures and exercise the installed application
+        run: |
+          ./scripts/verify-signpath.ps1 -Stage Setup
+          ./tests/windows.ps1 -Repacked
+          Get-FileHash dist/look-at-the-hand-windows-* |
+            ForEach-Object { "$($_.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_.Path))" } |
+            Set-Content dist/SHA256SUMS -Encoding ascii
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-authenticode
+          path: |
+            dist/look-at-the-hand-windows-setup-x86_64.exe
+            dist/look-at-the-hand-windows-x86_64.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 3
+
+  apple:
+    if: github.ref == 'refs/heads/master' && inputs.target == 'apple'
+    runs-on: macos-15
+    environment: developer-id
+    timeout-minutes: 110
+    steps:
+      - name: Require both Developer ID identities
+        env:
+          APPLICATION: ${{ vars.APPLE_APP_IDENTITY }}
+          INSTALLER: ${{ vars.APPLE_INSTALLER_IDENTITY }}
+        run: |
+          test -n "$APPLICATION" && test -n "$INSTALLER" || { echo "See docs/signing.md"; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --release
+      - run: bash scripts/package-macos.sh
+      - name: Sign, notarize and verify all three formats
+        env:
+          APPLE_APP_IDENTITY: ${{ vars.APPLE_APP_IDENTITY }}
+          APPLE_INSTALLER_IDENTITY: ${{ vars.APPLE_INSTALLER_IDENTITY }}
+          APPLE_CERTIFICATES_P12: ${{ secrets.APPLE_CERTIFICATES_P12 }}
+          APPLE_CERTIFICATES_PASSWORD: ${{ secrets.APPLE_CERTIFICATES_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+        run: bash scripts/apple-ci.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-notarized
+          path: dist/notarized/
+          if-no-files-found: error
+          retention-days: 3

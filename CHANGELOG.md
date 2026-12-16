@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add a Windows x64 MSIX preview and a separate build for Microsoft Store submission. Packaged apps use a Windows startup task and installation-specific update guidance.
+- Link the MSVC runtime statically. Add installation checks for the test package and separate signing steps for the app, uninstaller and Setup.
+- Add manual workflows for SignPath and Apple Developer ID, a privacy statement and Store listings in six languages.
+
 ## [0.2.1](https://github.com/n1rocket/look-at-the-hand/releases/tag/v0.2.1) · 2026-12-16
 
 - **Look the Hand** is now **Look at the Hand**. The panel, tray, shortcuts, launchers and installers use the new name. The command is now `look-at-the-hand`.
