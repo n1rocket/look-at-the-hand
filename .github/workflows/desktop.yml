@@ -1,9 +1,17 @@
 name: Desktop
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Native packages to test (no publication)
+        type: choice
+        required: true
+        default: linux
+        options: [linux, windows, macos, all]
   pull_request:
   push:
     branches: [master]
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -13,25 +21,79 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  linux:
+    name: Test and package on Linux
+    # CT 116 accepts only owner runs from the private repository, never forks or bots.
+    if: >-
+      github.repository == 'n1rocket/look-at-the-hand' &&
+      github.event.repository.private &&
+      github.actor == 'n1rocket' && github.triggering_actor == 'n1rocket' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.ref == 'refs/heads/master' && (github.event_name == 'push' || inputs.platform == 'linux' || inputs.platform == 'all')))
+    runs-on: [self-hosted, linux, x64, 'pve01-look-at-the-hand-ci-${{ github.run_id }}-${{ github.run_attempt }}']
+    timeout-minutes: 45
+    container: ubuntu:24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Prepare disposable Ubuntu build environment
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get -o Acquire::Retries=3 update
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates curl git build-essential rustup pkg-config libfontconfig1-dev \
+            libxkbcommon-x11-0 libxrandr2 libxcursor1 libxi6 libxinerama1 libwayland-client0 \
+            xvfb xcompmgr fonts-dejavu-core rpm libarchive-tools zstd xdotool x11-utils \
+            x11-apps dbus-x11 python3-dbus python3-gi python3-xlib xz-utils file
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --release --all-targets -- -D warnings
+      - run: cargo test --locked --release
+      - name: Verify the platform icons match the pointer artwork
+        run: |
+          cargo run --locked --release --example icons
+          git diff --exit-code -- assets/icon.svg assets/icon-1024.png assets/icon.ico
+      - name: Build native executable
+        run: cargo build --locked --release
+      - name: Check X11 and D-Bus tray, then package Linux
+        run: |
+          python3 tests/translations.py
+          timeout 90 bash tests/smoke-x11.sh
+          bash scripts/package-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: look-at-the-hand-${{ runner.os }}
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            dist/look-at-the-hand-linux-x86_64.tar.gz
+            dist/look-at-the-hand-linux-amd64.deb
+            dist/look-at-the-hand-linux-x86_64.rpm
+            dist/look-at-the-hand-*-x86_64.pkg.tar.zst
+
   desktop:
     name: Test and package on ${{ matrix.os }}
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.platform != 'linux')
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os: ${{ fromJSON(inputs.platform == 'macos' && '["macos-15"]' || inputs.platform == 'windows' && '["windows-2025"]' || '["windows-2025","macos-15"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install Linux build and test dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libfontconfig1-dev pkg-config \
-            libxkbcommon-x11-0 libxrandr2 libxcursor1 libxi6 libxinerama1 xvfb xcompmgr \
-            rpm libarchive-tools zstd xdotool x11-utils x11-apps dbus-x11 python3-dbus python3-gi python3-xlib
       - name: Install NSIS
         if: runner.os == 'Windows'
         shell: pwsh
@@ -57,19 +119,8 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --release --all-targets -- -D warnings
       - run: cargo test --locked --release
-      - name: Verify the platform icons match the pointer artwork
-        if: runner.os == 'Linux'
-        run: |
-          cargo run --locked --release --example icons
-          git diff --exit-code -- assets/icon.svg assets/icon-1024.png assets/icon.ico
       - name: Build native executable
         run: cargo build --locked --release
-      - name: Check X11 and D-Bus tray, then package Linux
-        if: runner.os == 'Linux'
-        run: |
-          python3 tests/translations.py
-          timeout 90 bash tests/smoke-x11.sh
-          bash scripts/package-linux.sh
       - name: Package portable Windows app and installer
         if: runner.os == 'Windows'
         shell: pwsh
@@ -104,10 +155,6 @@ jobs:
           retention-days: 3
           if-no-files-found: error
           path: |
-            dist/look-at-the-hand-linux-x86_64.tar.gz
-            dist/look-at-the-hand-linux-amd64.deb
-            dist/look-at-the-hand-linux-x86_64.rpm
-            dist/look-at-the-hand-*-x86_64.pkg.tar.zst
             dist/look-at-the-hand-windows-x86_64.zip
             dist/look-at-the-hand-windows-setup-x86_64.exe
             dist/look-at-the-hand-macos-universal.zip
